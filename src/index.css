@@ -2313,3 +2313,23 @@ b, strong { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .game-cover-card:hover, .game-cover-card:hover .cover-svg { transform: none; }
 }
+
+/* Phone fixes from the taste-skill gate: 44px targets, no sideways scroll, no clipped text */
+.seo-faq summary { list-style: none; }
+.seo-faq summary::-webkit-details-marker { display: none; }
+table td[colspan] { white-space: normal; }
+@media (max-width: 760px) {
+  .home-section-head, .home-section-head > div { min-width: 0; max-width: 100%; }
+  .log-filter-pills { display: flex; flex-wrap: wrap; max-width: 100%; }
+  .log-filter-pill { min-height: 44px; flex: 1 1 auto; }
+  .wallet-currency-trigger, .wallet-btn, .vault-bal, .top-tool-btn, .mobile-menu-btn { min-height: 44px; }
+  .mobile-menu-btn { min-width: 44px; }
+  .game-cover-fav { width: 44px; height: 44px; top: 2px; right: 2px; }
+}
+.log-scroll { overflow: auto; }
+@media (max-width: 760px) { .bet-table th, .bet-table td { padding-left: 6px; padding-right: 6px; } .bet-table { min-width: 460px; } }
+/* Contrast: muted text at 4.5:1+, body text brighter, links styled */
+.nav-rtp { color: #8a8f9b; }
+.seo-disclaimer { color: var(--text-muted); }
+.seo-section a, .seo-disclaimer a { color: var(--text-main); text-decoration: underline; text-decoration-color: #4a4e5a; text-underline-offset: 3px; }
+.seo-section a:hover, .seo-disclaimer a:hover { text-decoration-color: var(--green); }
