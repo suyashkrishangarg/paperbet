@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { usePremium } from '../premium/usePremium';
-import { AD_SIZES, ADSENSE_CLIENT, aadsUnit, adHtml, adPreview, adSlotId, adSourceFor, loadAdProvider, placementEnabled, type AdPlacement } from './config';
+import { AD_SIZES, ADSENSE_CLIENT, adHtml, adPreview, adSlotId, adSourceFor, loadAdProvider, placementEnabled, type AdPlacement } from './config';
 
 const isMobile = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
 
@@ -41,9 +41,6 @@ export const AdSlot: React.FC<{ placement: AdPlacement; className?: string }> = 
         <div className="ad-preview" style={{ width: w, height: h }}>{placement} · {w}×{h}</div>
       ) : source === 'adsense' ? (
         <ins className="adsbygoogle" style={{ display: 'inline-block', width: w, height: h }} data-ad-client={ADSENSE_CLIENT} data-ad-slot={adSlotId(placement)} />
-      ) : source === 'aads' ? (
-        <iframe title="Advertisement" data-aa={aadsUnit(placement)} src={`https://acceptable.a-ads.com/${aadsUnit(placement)}/?size=Adaptive`}
-          width={w} height={h} scrolling="no" style={{ border: 0, padding: 0, overflow: 'hidden', background: 'transparent', display: 'block', margin: '0 auto' }} />
       ) : (
         <iframe title="Advertisement" width={w} height={h} scrolling="no" style={{ border: 0 }}
           sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin"

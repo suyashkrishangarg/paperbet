@@ -85,13 +85,6 @@ The current layout is close to the most you can run safely. To earn more, add **
 
 ### Which network
 
-0. **A-ADS (running now, no approval):** sign up at aads.com with an email, create an ad unit for `paperbet.games`
-   (size **Adaptive**), and tick **Gambling** (plus Adult and Risky) under the content types to block.
-   - Set `VITE_AD_PROVIDER=aads` and `VITE_AADS_UNIT=<unit id>`; one unit fills every placement.
-     `VITE_AADS_UNIT_<PLACEMENT>` gives a placement its own unit if you want per-slot stats.
-   - Pays in Bitcoin (Lightning has no minimum). Earnings are small; it keeps the slots filled until AdSense.
-   - When AdSense is approved, use `VITE_AD_PROVIDER=adsense,aads`: AdSense fills every placement that has a
-     `VITE_AD_SLOT_*` id and A-ADS fills the rest, so you can move slots over one at a time.
 1. **Google AdSense:** apply first. You need the live domain, the content pages (done) and a privacy policy page.
    - Approval is not guaranteed. Google restricts gambling-related content, and a betting simulator can be refused.
    - The disclaimers ("paper money only, nothing can be won or withdrawn") help.
@@ -100,7 +93,7 @@ The current layout is close to the most you can run safely. To earn more, add **
      - Create one display ad unit per placement and put its id in `VITE_AD_SLOT_<PLACEMENT>`.
      - `ads.txt` is generated for you.
    - For EU/UK visitors, turn on AdSense **Privacy & messaging** (GDPR consent). Google requires a certified consent tool there.
-2. **If AdSense refuses:** Ezoic, Adsterra (banners only), or crypto-audience networks such as Bitmedia, Coinzilla or A-ADS.
+2. **If AdSense refuses:** Ezoic, Adsterra (banners only), or crypto-audience networks such as Bitmedia or Coinzilla.
    - Use `VITE_AD_PROVIDER=html` and paste each zone's snippet into `VITE_AD_HTML_<PLACEMENT>`.
    - Add the network's `ads.txt` lines in `VITE_ADS_TXT_EXTRA`.
    - **Avoid pop-unders and "direct link" ads.** They pay well briefly, then Chrome warnings and lost trust kill the traffic.

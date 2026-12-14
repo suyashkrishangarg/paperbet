@@ -63,10 +63,10 @@ export const SeoContent: React.FC = () => (
 
     <p className="seo-disclaimer">
       {BRAND.name} is an educational simulator. It does not accept or pay out real money and is not affiliated with any
-      casino. If gambling is causing you problems, please seek help.
+      casino. If gambling is causing you problems, please seek help (in India, Tele-MANAS on 14416).
     </p>
     <p className="seo-disclaimer">
-      <a href="/strategies">Betting strategy guides</a> · <a href="/strategies/martingale">Martingale simulator</a> · <a href="/docs/strategy-json">Strategy JSON &amp; AI import</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/contact">Contact</a>
+      <a href="/strategies">Betting strategy guides</a> · <a href="/strategies/martingale">Martingale simulator</a> · <a href="/docs/strategy-json">Strategy JSON &amp; AI import</a> · <a href="/about">About</a> · <a href="/pricing">Pricing</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/shipping">Delivery</a> · <a href="/contact">Contact</a>
     </p>
   </section>
 );

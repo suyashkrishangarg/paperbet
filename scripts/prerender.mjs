@@ -13,15 +13,12 @@ const env = loadEnv('production', process.cwd(), 'VITE_');
 const adProviders = (env.VITE_AD_PROVIDER || 'none').split(',').map((x) => x.trim().toLowerCase());
 const adClient = env.VITE_ADSENSE_CLIENT || '';
 const useAdsense = adProviders.includes('adsense') && Boolean(adClient);
-const aadsUnit = (k) => (env[`VITE_AADS_UNIT_${k}`] || env.VITE_AADS_UNIT || '').trim();
 const adMarkup = (name) => {
   const k = name.toUpperCase().replace(/-/g, '_');
   const label = '<div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;text-align:center">Advertisement</div>';
   for (const prov of adProviders) {
     if (prov === 'adsense' && adClient && env[`VITE_AD_SLOT_${k}`])
       return `<div class="ad-slot">${label}<ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="${adClient}" data-ad-slot="${env[`VITE_AD_SLOT_${k}`]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`;
-    if (prov === 'aads' && /^\d+$/.test(aadsUnit(k)))
-      return `<div class="ad-slot">${label}<iframe title="Advertisement" data-aa="${aadsUnit(k)}" src="https://acceptable.a-ads.com/${aadsUnit(k)}/?size=Adaptive" loading="lazy" scrolling="no" style="border:0;padding:0;width:100%;max-width:728px;height:250px;overflow:hidden;background:transparent;display:block;margin:auto"></iframe></div>`;
     if (prov === 'html' && env[`VITE_AD_HTML_${k}`]) return `<div class="ad-slot">${label}${env[`VITE_AD_HTML_${k}`]}</div>`;
   }
   return '';
@@ -95,7 +92,7 @@ const homeHtml = () => `<main class="prerender"><h1>${esc(BRAND.name)}: free bet
 <p>${esc(BRAND.description)}</p>
 <h2>Games</h2><ul>${ALL_GAMES.map((g) => `<li><a href="/${seo.slugOf(g.id)}">${esc(g.name)} simulator</a>: ${esc(g.tagline)}</li>`).join('')}</ul>
 <h2>Betting strategy guides</h2><p><a href="/docs/strategy-json">Turn any strategy into PaperBet JSON with AI</a></p><ul>${STRATEGY_ARTICLES.map((a) => `<li><a href="/strategies/${a.slug}">${esc(a.title)}</a></li>`).join('')}</ul>
-<p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a></p></main>`;
+<p><a href="/about">About</a> · <a href="/pricing">Pricing</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/shipping">Delivery</a> · <a href="/contact">Contact</a></p></main>`;
 writePage('/', render(seo.HOME_TITLE, seo.HOME_DESCRIPTION, 'PaperBet – free betting strategy simulator', '/', { faq: true, head: '\n    ' + siteLd, body: homeHtml() }));
 
 function guideHtml(g) {
@@ -143,12 +140,12 @@ a{color:#f4f5f7;text-decoration-color:#4a4e5a;text-underline-offset:3px}a:hover{
 .btn.alt{background:#23252e;color:#fff}main{max-width:820px;margin:0 auto;padding:8px 20px 60px}
 h1{color:#fff;font-size:32px;line-height:1.25;margin:16px 0}h2{color:#fff;font-size:22px;margin-top:32px}h3{color:#fff;font-size:17px}
 .card{background:#15161c;border:1px solid #262833;border-radius:12px;padding:18px 20px;margin:24px 0}
-.ad-slot{margin:24px 0}footer{max-width:820px;margin:0 auto;padding:20px;font-size:13px;color:#7d8090;border-top:1px solid #262833}
+.tw{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid #262833;padding:8px 10px;text-align:left;vertical-align:top}th{color:#fff}.ad-slot{margin:24px 0}footer{max-width:820px;margin:0 auto;padding:20px;font-size:13px;color:#7d8090;border-top:1px solid #262833}
 </style>
 <!--ads-head-->
-</head><body><header><a class="logo" href="/">Paper<b>Bet</b></a><nav class="top-nav" aria-label="Main"><a href="/">Games</a><a href="/strategies">Strategy guides</a><a href="/docs/strategy-json">AI docs</a><a class="btn" href="/dice">Open simulator</a></nav></header>
+</head><body><header><a class="logo" href="/">Paper<b>Bet</b></a><nav class="top-nav" aria-label="Main"><a href="/">Games</a><a href="/strategies">Strategy guides</a><a href="/docs/strategy-json">AI docs</a><a href="/about">About</a><a class="btn" href="/dice">Open simulator</a></nav></header>
 <main>${inner}</main>
-<footer>${BRAND.name} is a free simulator that uses paper money only. Nothing can be bought, won or withdrawn. No betting strategy beats the house edge. 18+. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/contact">Contact</a> · <a href="/strategies">Strategy guides</a> · <a href="/docs/strategy-json">Strategy JSON / AI import</a></footer>
+<footer>${BRAND.name} is a free simulator that uses paper money only. Nothing can be bought, won or withdrawn. No betting strategy beats the house edge. 18+. · <a href="/about">About</a> · <a href="/pricing">Pricing</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/shipping">Delivery</a> · <a href="/contact">Contact</a> · <a href="/strategies">Strategy guides</a> · <a href="/docs/strategy-json">Strategy JSON / AI import</a></footer>
 </body></html>`;
 
 for (const a of STRATEGY_ARTICLES) {
@@ -187,47 +184,108 @@ fs.writeFileSync(
     .replace('<!--ads-head-->', ''),
 );
 
-// Privacy policy (required by AdSense and most ad networks)
-{
-  const sec = (h, ...ps) => `<h2>${h}</h2>${ps.map((x) => `<p>${x}</p>`).join('')}`;
-  const inner = `<h1>Privacy policy</h1><p>Last updated ${new Date().toISOString().slice(0, 10)}.</p>
-${sec('What ${BRAND.name} is', `${BRAND.name} is a free simulator that uses paper money only. Nothing can be bought, won or withdrawn.`)}
-${sec('Data stored on your device', 'Your paper balance, settings, strategies and bet history are saved in your browser\'s local storage. They are not sent to us. Clearing your browser data deletes them.')}
-${sec('Advertising and cookies', 'We show ads from third-party networks such as A-ADS and Google AdSense. These providers may use cookies, device identifiers and similar technologies to serve and measure ads, including personalised ads based on your visits to this and other sites.', 'Google\'s use of advertising cookies lets it and its partners serve ads based on your visits. You can opt out of personalised advertising at <a href="https://adssettings.google.com">Google Ads Settings</a> or <a href="https://www.aboutads.info">www.aboutads.info</a>. Where the law requires it (for example in the EU and UK), we ask for your consent first.')}
-${sec('Analytics', 'We may use privacy-friendly, aggregate analytics to count visits and improve the site.')}
-${sec('Children', `${BRAND.name} is intended for adults (18+) and is not directed at children.`)}
-${sec('Contact', 'Questions about this policy can be sent through the contact details on the site.')}`;
-  writePage('/privacy', withAds(articlePage(`Privacy policy | ${BRAND.name}`, `How ${BRAND.name} handles data, cookies and advertising.`, '/privacy', inner, '')));
-  routes.push('/privacy');
-}
-
-// Terms, refunds and contact pages (needed for Razorpay website verification)
+// ── Site pages: about, pricing, privacy, terms, refunds, delivery, contact ──
+// AdSense reviews the about and privacy pages; Razorpay checks pricing, terms, refunds, delivery and contact.
+// Optional business details come from env and appear only when set: nothing is made up.
 {
   const email = env.VITE_CONTACT_EMAIL || '';
   const mail = email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : '<b>[set VITE_CONTACT_EMAIL]</b>';
+  const legalName = (env.VITE_LEGAL_NAME || '').trim();
+  const phone = (env.VITE_CONTACT_PHONE || '').trim();
+  const address = (env.VITE_CONTACT_ADDRESS || '').trim();
+  const operator = legalName ? `${esc(legalName)}, the operator of ${BRAND.name}` : `the ${BRAND.name} team`;
   const price = Number(process.env.PASS_PRICE_PAISE || env.VITE_PASS_PRICE_PAISE || 4900) / 100;
   const days = Number(process.env.PASS_DAYS || env.VITE_PASS_DAYS || 30);
+  const proFree = env.VITE_PRO_FOR_EVERYONE !== 'false';
+  const updated = new Date().toISOString().slice(0, 10);
   const sec = (h, ...ps) => `<h2>${h}</h2>${ps.map((x) => `<p>${x}</p>`).join('')}`;
+  const ul = (xs) => `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  const contactLines = [
+    legalName && `Business name: ${esc(legalName)}`,
+    `Email: ${mail}`,
+    phone && `Phone: ${esc(phone)}`,
+    address && `Address: ${esc(address)}`,
+  ].filter(Boolean);
+  const freeNote = proFree
+    ? `<div class="card"><h3 style="margin-top:0">Pro is free for everyone right now</h3><p>During launch every Pro feature is open to all visitors at no cost. No payment is taken. When paid passes open, this page shows the price before anyone pays.</p></div>`
+    : '';
+
   const pages = [
-    ['terms', 'Terms of use', `<h1>Terms of use</h1>
-${sec('The service', `${BRAND.name} is a free betting-strategy simulator that uses paper money only. Paper balances have no monetary value and cannot be bought, sold, transferred, won or withdrawn. ${BRAND.name} is not a gambling service and does not accept wagers.`)}
+    ['about', `About ${BRAND.name}`, `What ${BRAND.name} is, who makes it and why: a free, paper-money betting strategy simulator for learning how odds, house edge and staking plans really behave.`, `<h1>About ${BRAND.name}</h1>
+<p>${BRAND.name} is a free education tool. It lets you try betting strategies such as Martingale, Paroli and D'Alembert with paper money, run them over millions of simulated rounds, and see what the maths says before anyone is tempted to try them for real.</p>
+${sec('What you can do here', ul([
+  `Play ${ALL_GAMES.length} simulated casino-style games (dice, crash, mines, plinko, roulette, blackjack and more) with a paper balance.`,
+  'Build a staking strategy with simple rules, or import one from JSON, and run it automatically.',
+  'Backtest a strategy over up to a million rounds and see the spread of results, the worst drawdown and how often it goes broke.',
+  'Check any round with the fairness tool: every result comes from a published seed and can be recomputed.',
+  'Read plain-English <a href="/strategies">strategy guides</a> on progressions, house edge, variance and bankroll risk.',
+]))}
+${sec('What it is not', `${BRAND.name} is not a casino and not a gambling service. There are no deposits, no wagers and no prizes. Paper money cannot be bought, sold, won, withdrawn or exchanged for anything. We do not link to or advertise real-money gambling sites, and we do not accept payment for promoting them.`)}
+${sec('Why it exists', 'Betting systems are sold online with screenshots of winning streaks. A simulator shows the full picture: the long losing runs, the rare large loss that wipes out many small wins, and the house edge that no staking plan removes. The aim is that people understand the odds, so fewer of them lose real money chasing a system.')}
+${sec('How the games work', `Each game uses the provably fair method common to crypto casino "originals": a hashed server seed, a client seed you can change, and a nonce that counts rounds. The payout tables follow the published rules of those games, so the house edge in the simulator matches the real thing. The <a href="/docs/strategy-json">strategy format docs</a> explain the rules engine in full.`)}
+${sec('Responsible play', `${BRAND.name} is for adults (18+). If gambling with real money is causing you harm, stop and talk to someone: in India, Tele-MANAS is free on 14416; elsewhere, <a href="https://www.gamblingtherapy.org">Gambling Therapy</a> offers free support in many languages. Our guides on <a href="/strategies/house-edge">house edge</a> and <a href="/strategies/gamblers-fallacy">the gambler's fallacy</a> are a good place to start.`)}
+${sec('How the site is funded', `${BRAND.name} is free to use and is supported by ads from Google AdSense. ${proFree ? 'Pro features are currently free for everyone.' : `An optional <a href="/pricing">Pro pass</a> unlocks extra software features.`} See the <a href="/privacy">privacy policy</a> for how ads use cookies.`)}
+${sec('Contact', `Questions, corrections or feedback: ${mail}. We read everything and fix mistakes in the guides quickly.`)}`],
+
+    ['pricing', 'Pricing', `${BRAND.name} pricing: the simulator is free. The optional Pro pass is ₹${price} for ${days} days, a one-time payment with no auto-renewal.`, `<h1>Pricing</h1>
+<p>${BRAND.name} is free to use. An optional Pro pass unlocks extra software features. It never adds paper balance or anything of monetary value.</p>
+${freeNote}
+<div class="tw"><table><thead><tr><th></th><th>Free</th><th>Pro pass</th></tr></thead><tbody>
+<tr><td>Price</td><td>₹0</td><td>₹${price} for ${days} days, one-time${proFree ? ' (free during launch)' : ''}</td></tr>
+<tr><td>All ${ALL_GAMES.length} games, manual and auto play</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Strategy rules</td><td>Bet size, resets and stops</td><td>Every action: win chance, multiplier, side switches, profit triggers</td></tr>
+<tr><td>Backtests</td><td>Up to 10 seeds, 100,000 rounds</td><td>Up to 100 seeds, 1,000,000 rounds, run to bust</td></tr>
+<tr><td>Ads</td><td>Shown</td><td>Hidden</td></tr>
+</tbody></table></div>
+${sec('How payment works', `Payment is taken by Razorpay (UPI, cards, net banking and wallets). It is a single payment in Indian rupees, inclusive of any applicable taxes. It does not renew. After ${days} days the pass ends on its own and nothing more is charged.`)}
+${sec('Delivery', `The pass is a digital licence, activated in your browser right after payment. See the <a href="/shipping">delivery policy</a>.`)}
+${sec('Refunds', `Not happy? Ask within 7 days for a full refund. See the <a href="/refunds">refund policy</a>.`)}`],
+
+    ['privacy', 'Privacy policy', `How ${BRAND.name} handles data, cookies and advertising.`, `<h1>Privacy policy</h1><p>Last updated ${updated}.</p>
+${sec('Who we are', `This policy covers ${BRAND.name} (${esc(siteUrl || 'this website')}), operated by ${operator}. ${BRAND.name} is a free simulator that uses paper money only. Nothing can be bought, won or withdrawn.`)}
+${sec('Data stored on your device', 'Your paper balance, settings, strategies, profile name and bet history are saved in your browser\'s local storage. They are not sent to us. Clearing your browser data deletes them.')}
+${sec('Advertising and cookies', 'We use Google AdSense to show ads. Google and its partners are third-party vendors that use cookies, device identifiers and similar technologies to serve ads based on your visits to this site and other sites on the internet, and to measure them.', 'Google\'s use of advertising cookies lets it and its partners serve ads to you based on those visits. You can opt out of personalised advertising at <a href="https://adssettings.google.com">Google Ads Settings</a>, and opt out of some third-party vendors\' cookies at <a href="https://www.aboutads.info/choices">www.aboutads.info/choices</a>. Read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.', 'Where the law requires it (for example in the EU, the UK and Switzerland), a consent message asks for your choice before personalised ads load. We do not show real-money gambling ads.')}
+${sec('Payments', 'If you buy a Pro pass, Razorpay processes the payment under <a href="https://razorpay.com/privacy/">its own privacy policy</a>. We never see your card or bank details. We receive the payment id, amount and status, which we use to activate the pass and to handle refunds. The pass itself is a signed token stored in your browser.')}
+${sec('Server logs', 'Our host, Cloudflare, keeps short-lived technical logs (such as IP address and browser type) to deliver the site and protect it from abuse.')}
+${sec('Children', `${BRAND.name} is intended for adults (18+) and is not directed at children. We do not knowingly collect data from children.`)}
+${sec('Your choices', 'You can clear local data at any time in your browser, block cookies in your browser settings, and opt out of personalised ads with the links above. To ask about a payment record, write to us.')}
+${sec('Changes', 'We update this page when our practices change and show the date at the top.')}
+${sec('Contact', `Questions about this policy: ${mail}.`)}`],
+
+    ['terms', 'Terms of use', `Terms of use for ${BRAND.name}, the free paper-money betting strategy simulator.`, `<h1>Terms of use</h1><p>Last updated ${updated}.</p>
+${sec('The service', `${BRAND.name} is a free betting-strategy simulator run by ${operator}. It uses paper money only. Paper balances have no monetary value and cannot be bought, sold, transferred, won or withdrawn. ${BRAND.name} is not a gambling service, does not accept wagers and offers no prizes.`)}
 ${sec('Eligibility', 'You must be 18 or older to use the site.')}
-${sec('Pro pass', `The Pro pass costs ₹${price} and unlocks software features (advanced strategy rules, larger backtests, no ads) for ${days} days from the date of payment. It is a one-time payment and does not renew automatically. It never adds paper balance or any other value. A free timed unlock is also available by watching a rewarded ad.`)}
+${sec('Pro pass', `The Pro pass costs ₹${price} and unlocks software features (every strategy rule, larger backtests, no ads) for ${days} days from the date of payment. It is a one-time payment and does not renew automatically. It never adds paper balance or any other value.${proFree ? ' During launch, Pro features are free for everyone and no payment is taken.' : ''} Prices are listed on the <a href="/pricing">pricing page</a>.`)}
 ${sec('No advice', 'Simulations are for education. Past or simulated results do not predict future outcomes, and no betting strategy overcomes the house edge. Nothing on the site is financial or gambling advice.')}
 ${sec('Acceptable use', 'Do not attempt to disrupt the service, abuse the payment system, or resell access.')}
 ${sec('Liability', `The service is provided as is. To the extent the law allows, ${BRAND.name} is not liable for indirect losses arising from its use.`)}
+${sec('Governing law', 'These terms are governed by the laws of India.')}
 ${sec('Contact', `Questions: ${mail}.`)}`],
-    ['refunds', 'Refund and cancellation policy', `<h1>Refund and cancellation policy</h1>
+
+    ['refunds', 'Refund and cancellation policy', `Refund and cancellation policy for the ${BRAND.name} Pro pass.`, `<h1>Refund and cancellation policy</h1><p>Last updated ${updated}.</p>
+${proFree ? '<p>Pro is currently free for everyone, so no payments are being taken. This policy applies once paid passes open.</p>' : ''}
 ${sec('Cancellation', `The Pro pass is a one-time ${days}-day purchase with no auto-renewal, so there is nothing to cancel. It simply ends after ${days} days.`)}
 ${sec('Refunds', `If Pro did not work for you, email ${mail} within 7 days of payment with your Razorpay payment id (starts with pay_) and we will refund the full amount to the original payment method. Approved refunds are processed within 5–7 working days.`)}
 ${sec('Failed or duplicate payments', 'If money was debited but Pro was not activated, or you were charged twice, contact us with the payment id and we will activate or refund it.')}`],
-    ['contact', 'Contact', `<h1>Contact</h1><p>Email: ${mail}</p><p>For Pro pass questions, include your Razorpay payment id (starts with pay_).</p>`],
+
+    ['shipping', 'Shipping and delivery policy', `How the ${BRAND.name} Pro pass is delivered: digitally and instantly, nothing is shipped.`, `<h1>Shipping and delivery policy</h1><p>Last updated ${updated}.</p>
+${sec('Nothing is shipped', `${BRAND.name} sells no physical goods. The Pro pass is a digital licence for software features on this website.`)}
+${sec('Delivery time', 'The pass is activated in the same browser right after a successful payment, usually within a few seconds. A confirmation appears on screen and Razorpay emails a receipt.')}
+${sec('If it does not arrive', `If your payment succeeded but Pro is not active within 15 minutes, email ${mail} with your Razorpay payment id (starts with pay_). We activate it or refund it, usually within one working day.`)}
+${sec('Using another device', 'The pass lives in the browser where you bought it. To move it to another device, contact us with the payment id.')}`],
+
+    ['contact', 'Contact', `Contact ${BRAND.name}: support, payments and feedback.`, `<h1>Contact us</h1>
+${ul(contactLines)}
+<p>We reply within two working days. For Pro pass questions, include your Razorpay payment id (starts with pay_).</p>
+<p>Useful pages: <a href="/about">About</a> · <a href="/pricing">Pricing</a> · <a href="/refunds">Refunds</a> · <a href="/shipping">Delivery</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>`],
   ];
-  for (const [slug, title, inner] of pages) {
-    writePage(`/${slug}`, withAds(articlePage(`${title} | ${BRAND.name}`, `${title} for ${BRAND.name}.`, `/${slug}`, inner, '')));
+  for (const [slug, h, desc, inner] of pages) {
+    const title = slug === 'about' ? `About ${BRAND.name}: free paper-money betting strategy simulator` : `${h} | ${BRAND.name}`;
+    const head = slug === 'about' ? ldJson({ '@context': 'https://schema.org', '@type': 'AboutPage', name: h, url: abs('/about'), description: desc }) : '';
+    writePage(`/${slug}`, withAds(articlePage(title, desc, `/${slug}`, inner, head)));
     routes.push(`/${slug}`);
   }
-  if (!email) console.warn('prerender: VITE_CONTACT_EMAIL is not set; the terms/refunds/contact pages show a placeholder.');
+  if (!email) console.warn('prerender: VITE_CONTACT_EMAIL is not set; the policy pages show a placeholder.');
 }
 
 // ── Strategy JSON docs for people and AI assistants, generated from the engine's own tables ──

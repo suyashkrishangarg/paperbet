@@ -224,9 +224,12 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({ mobileOpen, onCloseMob
         </a>
 
         <nav className="nav-legal" aria-label="Site">
+          <a href="/about">About</a>
+          <a href="/pricing">Pricing</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="/refunds">Refunds</a>
+          <a href="/shipping">Delivery</a>
           <a href="/contact">Contact</a>
         </nav>
       </div>
