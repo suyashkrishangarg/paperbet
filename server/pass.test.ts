@@ -126,3 +126,62 @@ describe('pass API', () => {
     expect(r.status).toBe(503);
   });
 });
+
+describe('Cashfree', () => {
+  const cfEnv = () => ({ ...env, CASHFREE_APP_ID: 'cf_app', CASHFREE_SECRET_KEY: 'cf_secret' });
+  const call = (action: string, body: unknown, e: PassEnv = cfEnv()) =>
+    handlePass(action, new Request(`https://paperbet.test/api/pass/${action}`, { method: 'POST', body: JSON.stringify(body) }), e);
+  const oid = 'pb_week_1765000000000_abc123';
+  function mockCashfree(order: Record<string, unknown>, payments: unknown[]) {
+    const f = vi.fn(async (url: string, init?: RequestInit) => {
+      const u = String(url);
+      if (u.endsWith('/pg/orders') && init?.method === 'POST') {
+        const b = JSON.parse(String(init.body));
+        return new Response(JSON.stringify({ order_id: b.order_id, payment_session_id: 'session_1', order_status: 'ACTIVE' }));
+      }
+      if (u.endsWith('/payments')) return new Response(JSON.stringify(payments));
+      if (u.includes('/pg/orders/')) return new Response(JSON.stringify(order));
+      return new Response('nope', { status: 404 });
+    });
+    vi.stubGlobal('fetch', f);
+    return f;
+  }
+  const paid = { order_id: oid, order_status: 'PAID', order_amount: 10, order_currency: 'INR', order_tags: { product: 'paperbet-pro', plan: 'week', days: '7' } };
+  const success = [{ cf_payment_id: 1, payment_status: 'SUCCESS', payment_amount: 10, payment_currency: 'INR', payment_completion_time: new Date().toISOString() }];
+
+  it('config lists Cashfree only when its keys are set', async () => {
+    const on = await (await handlePass('config', new Request('https://x/api/pass/config'), cfEnv())).json();
+    expect(on.providers).toEqual({ razorpay: true, cashfree: true });
+    const off = await (await handlePass('config', new Request('https://x/api/pass/config'), env)).json();
+    expect(off.providers.cashfree).toBe(false);
+  });
+
+  it('creates a rupee order with the plan amount and checks the phone number', async () => {
+    const f = mockCashfree({}, []);
+    expect((await call('cf-order', { plan: 'week', phone: '12345' })).status).toBe(400);
+    const r = await (await call('cf-order', { plan: 'week', phone: '+91 98765 43210' })).json();
+    expect(r).toMatchObject({ sessionId: 'session_1', mode: 'production' });
+    expect(r.orderId).toMatch(/^pb_week_\d+_[a-z0-9]+$/);
+    const sent = JSON.parse(String((f.mock.calls.at(-1)![1] as RequestInit).body));
+    expect(sent).toMatchObject({ order_amount: 10, order_currency: 'INR', customer_details: { customer_phone: '9876543210' } });
+    expect(sent.order_meta.return_url).toBe('https://paperbet.test/?cf_order={order_id}');
+  });
+
+  it('issues a 7-day token for a paid order, and refuses unpaid, short-paid or foreign ones', async () => {
+    mockCashfree(paid, success);
+    const r = await call('cf-verify', { orderId: oid });
+    expect(r.status).toBe(200);
+    const { token, exp } = await r.json();
+    expect((await verifyPass(token, pub))?.pid).toBe(oid);
+    expect(exp - Date.now()).toBeGreaterThan(6.9 * 86_400_000);
+    expect((await call('restore', { paymentId: oid })).status).toBe(200);
+    mockCashfree({ ...paid, order_status: 'ACTIVE' }, []);
+    expect((await call('cf-verify', { orderId: oid })).status).toBe(402);
+    mockCashfree({ ...paid, order_amount: 1 }, success);
+    expect((await call('cf-verify', { orderId: oid })).status).toBe(400);
+    mockCashfree({ ...paid, order_tags: {} }, success);
+    expect((await call('cf-verify', { orderId: oid })).status).toBe(400);
+    expect((await call('cf-verify', { orderId: 'order_xyz' })).status).toBe(400);
+    expect((await call('cf-verify', { orderId: oid }, env)).status).toBe(503);
+  });
+});

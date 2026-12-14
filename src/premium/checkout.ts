@@ -3,9 +3,15 @@ import { BRAND } from '../brand';
 import { plansFor, type PlanId, type Region } from '../../server/plans';
 
 export interface PassPlan { id: PlanId; currency: string; amount: number; days: number }
-export interface PassConfig { ready: boolean; keyId: string | null; region: Region; plans: PassPlan[] }
+export interface PassConfig {
+  ready: boolean;
+  keyId: string | null;
+  region: Region;
+  plans: PassPlan[];
+  providers?: { razorpay: boolean; cashfree: boolean };
+}
 
-const offline = (): PassConfig => ({ ready: false, keyId: null, region: 'IN', plans: plansFor('IN') });
+const offline = (): PassConfig => ({ ready: false, keyId: null, region: 'IN', plans: plansFor('IN'), providers: { razorpay: false, cashfree: false } });
 let cfg: Promise<PassConfig> | null = null;
 export function getPassConfig(): Promise<PassConfig> {
   cfg ||= fetch('/api/pass/config')
@@ -65,6 +71,54 @@ export async function buyPass(plan: PassPlan): Promise<string | null> {
     signature: paid.razorpay_signature,
   });
   return token;
+}
+
+/* ── Cashfree (rupee plans) ── */
+let cfScript: Promise<void> | null = null;
+const loadCashfree = () =>
+  (cfScript ||= new Promise<void>((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+    s.onload = () => resolve();
+    s.onerror = () => { cfScript = null; reject(new Error('Could not load Cashfree. Check your connection or ad blocker.')); };
+    document.head.appendChild(s);
+  }));
+
+interface CfResult { error?: { message?: string }; redirect?: boolean; paymentDetails?: { paymentMessage?: string } }
+type CfFactory = (o: { mode: 'sandbox' | 'production' }) => { checkout: (o: { paymentSessionId: string; redirectTarget: string }) => Promise<CfResult> };
+
+/**
+ * Opens Cashfree's checkout in a popup. Resolves with a signed pass token, or null if the user closed it.
+ * The payment is always confirmed on our server from Cashfree's order record, never from the popup's result.
+ */
+export async function buyPassCashfree(plan: PassPlan, phone: string): Promise<{ token: string | null; orderId: string }> {
+  const [{ orderId, sessionId, mode }] = await Promise.all([
+    api<{ orderId: string; sessionId: string; mode: 'sandbox' | 'production' }>('cf-order', { plan: plan.id, phone }),
+    loadCashfree(),
+  ]);
+  const cashfree = (window as unknown as { Cashfree: CfFactory }).Cashfree({ mode });
+  const result = await cashfree.checkout({ paymentSessionId: sessionId, redirectTarget: '_modal' });
+  if (result.redirect) return { token: null, orderId }; // the page is moving to Cashfree; we finish on return
+  try {
+    return { token: (await api<{ token: string }>('cf-verify', { orderId })).token, orderId };
+  } catch (e) {
+    if (result.error && !result.paymentDetails) return { token: null, orderId }; // closed without paying
+    throw e;
+  }
+}
+
+/** After a full-page Cashfree redirect we land on /?cf_order=pb_…: finish the purchase and tidy the URL. */
+export async function finishCashfreeReturn(): Promise<string | null> {
+  const url = new URL(window.location.href);
+  const orderId = url.searchParams.get('cf_order');
+  if (!orderId) return null;
+  url.searchParams.delete('cf_order');
+  window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  try {
+    return (await api<{ token: string }>('cf-verify', { orderId })).token;
+  } catch {
+    return null;
+  }
 }
 
 export async function restorePass(paymentId: string): Promise<string> {

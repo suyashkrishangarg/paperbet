@@ -12,7 +12,9 @@ import { loadEnv } from 'vite';
 const env = loadEnv('production', process.cwd(), 'VITE_');
 const adProviders = (env.VITE_AD_PROVIDER || 'none').split(',').map((x) => x.trim().toLowerCase());
 const adClient = env.VITE_ADSENSE_CLIENT || '';
-const useAdsense = adProviders.includes('adsense') && Boolean(adClient);
+// The AdSense code goes in every page's <head> whenever the publisher id is set (Google checks for it before
+// approval); ad units only appear when VITE_AD_PROVIDER includes adsense and a slot id exists.
+const useAdsense = Boolean(adClient);
 const adMarkup = (name) => {
   const k = name.toUpperCase().replace(/-/g, '_');
   const label = '<div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;text-align:center">Advertisement</div>';
@@ -241,7 +243,7 @@ ${freeNote}
 <tr><td>Backtests</td><td>Up to 10 seeds, 100,000 rounds</td><td>Up to 100 seeds, 1,000,000 rounds, run to bust</td></tr>
 <tr><td>Ads</td><td>Shown</td><td>Hidden</td></tr>
 </tbody></table></div>
-${sec('How payment works', 'Payment is taken by Razorpay. In India you pay in rupees by UPI, card, net banking or wallet; outside India you pay in US dollars by card. Each pass is a single payment, inclusive of any applicable taxes. It does not renew: when the week or the 30 days are up, the pass ends on its own and nothing more is charged. Buying another pass while one is active adds its time.')}
+${sec('How payment works', 'Payments are processed by Razorpay or Cashfree Payments. In India you pay in rupees by UPI, card, net banking or wallet; outside India you pay in US dollars by card through Razorpay. Each pass is a single payment, inclusive of any applicable taxes. It does not renew: when the week or the 30 days are up, the pass ends on its own and nothing more is charged. Buying another pass while one is active adds its time.')}
 ${sec('Delivery', `The pass is a digital licence, activated in your browser right after payment. See the <a href="/shipping">delivery policy</a>.`)}
 ${sec('Refunds', `Not happy? Ask within 7 days for a full refund. See the <a href="/refunds">refund policy</a>.`)}`],
 
@@ -249,7 +251,7 @@ ${sec('Refunds', `Not happy? Ask within 7 days for a full refund. See the <a hre
 ${sec('Who we are', `This policy covers ${BRAND.name} (${esc(siteUrl || 'this website')}), operated by ${operator}. ${BRAND.name} is a free simulator that uses paper money only. Nothing can be bought, won or withdrawn.`)}
 ${sec('Data stored on your device', 'Your paper balance, settings, strategies, profile name and bet history are saved in your browser\'s local storage. They are not sent to us. Clearing your browser data deletes them.')}
 ${sec('Advertising and cookies', 'We use Google AdSense to show ads. Google and its partners are third-party vendors that use cookies, device identifiers and similar technologies to serve ads based on your visits to this site and other sites on the internet, and to measure them.', 'Google\'s use of advertising cookies lets it and its partners serve ads to you based on those visits. You can opt out of personalised advertising at <a href="https://adssettings.google.com">Google Ads Settings</a>, and opt out of some third-party vendors\' cookies at <a href="https://www.aboutads.info/choices">www.aboutads.info/choices</a>. Read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.', 'Where the law requires it (for example in the EU, the UK and Switzerland), a consent message asks for your choice before personalised ads load. We do not show real-money gambling ads.')}
-${sec('Payments', 'If you buy a Pro pass, Razorpay processes the payment under <a href="https://razorpay.com/privacy/">its own privacy policy</a>. We never see your card or bank details. We receive the payment id, amount and status, which we use to activate the pass and to handle refunds. The pass itself is a signed token stored in your browser.')}
+${sec('Payments', 'If you buy a Pro pass, Razorpay or Cashfree Payments processes the payment under its own privacy policy (<a href="https://razorpay.com/privacy/">Razorpay</a>, <a href="https://www.cashfree.com/privacypolicy/">Cashfree</a>). We never see your card or bank details. We receive the payment or order id, amount and status, which we use to activate the pass and to handle refunds. Cashfree asks for a mobile number for its receipt; it goes to Cashfree and we do not store it. The pass itself is a signed token stored in your browser.')}
 ${sec('Server logs', 'Our host, Cloudflare, keeps short-lived technical logs (such as IP address and browser type) to deliver the site and protect it from abuse.')}
 ${sec('Children', `${BRAND.name} is intended for adults (18+) and is not directed at children. We do not knowingly collect data from children.`)}
 ${sec('Your choices', 'You can clear local data at any time in your browser, block cookies in your browser settings, and opt out of personalised ads with the links above. To ask about a payment record, write to us.')}
@@ -269,18 +271,18 @@ ${sec('Contact', `Questions: ${mail}.`)}`],
     ['refunds', 'Refund and cancellation policy', `Refund and cancellation policy for the ${BRAND.name} Pro pass.`, `<h1>Refund and cancellation policy</h1><p>Last updated ${updated}.</p>
 ${proFree ? '<p>Pro is currently free for everyone, so no payments are being taken. This policy applies once paid passes open.</p>' : ''}
 ${sec('Cancellation', 'Each Pro pass is a one-time purchase of 7 or 30 days with no auto-renewal, so there is nothing to cancel. It simply ends when its time is up.')}
-${sec('Refunds', `If Pro did not work for you, email ${mail} within 7 days of payment with your Razorpay payment id (starts with pay_) and we will refund the full amount to the original payment method. Approved refunds are processed within 5–7 working days.`)}
+${sec('Refunds', `If Pro did not work for you, email ${mail} within 7 days of payment with your payment id (Razorpay: starts with pay_; Cashfree: the order id starting with pb_) and we will refund the full amount to the original payment method. Approved refunds are processed within 5–7 working days.`)}
 ${sec('Failed or duplicate payments', 'If money was debited but Pro was not activated, or you were charged twice, contact us with the payment id and we will activate or refund it.')}`],
 
     ['shipping', 'Shipping and delivery policy', `How the ${BRAND.name} Pro pass is delivered: digitally and instantly, nothing is shipped.`, `<h1>Shipping and delivery policy</h1><p>Last updated ${updated}.</p>
 ${sec('Nothing is shipped', `${BRAND.name} sells no physical goods. The Pro pass is a digital licence for software features on this website.`)}
-${sec('Delivery time', 'The pass is activated in the same browser right after a successful payment, usually within a few seconds. A confirmation appears on screen and Razorpay emails a receipt.')}
-${sec('If it does not arrive', `If your payment succeeded but Pro is not active within 15 minutes, email ${mail} with your Razorpay payment id (starts with pay_). We activate it or refund it, usually within one working day.`)}
+${sec('Delivery time', 'The pass is activated in the same browser right after a successful payment, usually within a few seconds. A confirmation appears on screen and the payment provider sends a receipt.')}
+${sec('If it does not arrive', `If your payment succeeded but Pro is not active within 15 minutes, email ${mail} with your payment id (Razorpay pay_… or Cashfree pb_…). We activate it or refund it, usually within one working day.`)}
 ${sec('Using another device', 'The pass lives in the browser where you bought it. To move it to another device, contact us with the payment id.')}`],
 
     ['contact', 'Contact', `Contact ${BRAND.name}: support, payments and feedback.`, `<h1>Contact us</h1>
 ${ul(contactLines)}
-<p>We reply within two working days. For Pro pass questions, include your Razorpay payment id (starts with pay_).</p>
+<p>We reply within two working days. For Pro pass questions, include your payment id (Razorpay pay_… or Cashfree pb_…).</p>
 <p>Useful pages: <a href="/about">About</a> · <a href="/pricing">Pricing</a> · <a href="/refunds">Refunds</a> · <a href="/shipping">Delivery</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>`],
   ];
   for (const [slug, h, desc, inner] of pages) {
@@ -358,7 +360,7 @@ ${ul(contactLines)}
   const extraCss = '<style>pre{background:#15161c;border:1px solid #262833;border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;color:#e6e8ec}.tw{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{border:1px solid #262833;padding:7px 9px;text-align:left;vertical-align:top}th{background:#15161c;color:#fff}</style>';
   const inner = `<p style="font-size:14px"><a href="/strategies">Strategy guides</a> › Strategy JSON · <a href="${p}.md">Markdown</a> · <a href="/strategy.schema.json">JSON Schema</a> · <a href="/llms.txt">llms.txt</a></p>\n${mdToHtml(md)}`;
   const techLd = ldJson({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: title, description: desc, url: abs(p), publisher: { '@type': 'Organization', name: BRAND.name } });
-  writePage(p, articlePage(title, desc, p, inner, extraCss + '\n' + techLd + '\n' + crumbLd([[BRAND.name, '/'], ['Strategy guides', '/strategies'], ['Strategy JSON', p]])).replace('<!--ads-head-->', ''));
+  writePage(p, withAds(articlePage(title, desc, p, inner, extraCss + '\n' + techLd + '\n' + crumbLd([[BRAND.name, '/'], ['Strategy guides', '/strategies'], ['Strategy JSON', p]]))));
   routes.push(p);
   fs.writeFileSync(path.join(dist, `${p.slice(1)}.md`), md);
   fs.writeFileSync(path.join(dist, 'strategy.schema.json'), JSON.stringify(docs.strategySchema(site), null, 2) + '\n');

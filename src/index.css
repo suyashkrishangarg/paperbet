@@ -2089,6 +2089,8 @@ button:focus:not(:focus-visible) { outline: none; }
 .pw-plans button { min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); font: inherit; font-weight: 600; cursor: pointer; }
 .pw-plans button:hover { color: var(--text); }
 .pw-plans button[aria-pressed="true"] { background: var(--bg-input, #1b1d24); color: var(--text); box-shadow: 0 0 0 1px var(--brand) inset; }
+.pw-cf { display: flex; flex-direction: column; gap: 6px; }
+.pw-cf label { font-size: var(--fs-sm); color: var(--text-muted); }
 .pw-opt-price { font-size: 24px; font-weight: 650; color: var(--text); }
 .pw-opt-price span { font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
 .pw-sim { text-align: center; }

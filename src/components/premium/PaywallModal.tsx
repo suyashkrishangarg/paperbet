@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Crown, PlayCircle, X } from 'lucide-react';
-import { buyPass, formatPrice, getPassConfig, planLabel, restorePass, type PassConfig, type PassPlan } from '../../premium/checkout';
+import { buyPass, buyPassCashfree, formatPrice, getPassConfig, planLabel, restorePass, type PassConfig, type PassPlan } from '../../premium/checkout';
 import { rewardedMode, showGamRewarded } from '../../premium/rewarded';
 import { formatLeft, PRO_FOR_EVERYONE, REWARD_MINUTES, usePremium, useProStatus } from '../../premium/usePremium';
 import { FREE_LIMITS } from '../../premium/features';
@@ -25,6 +25,8 @@ export const PaywallModal: React.FC = () => {
   const [msg, setMsg] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null);
   const [sim, setSim] = useState(0);
   const [restoreOpen, setRestoreOpen] = useState(false);
+  const [cfOpen, setCfOpen] = useState(false);
+  const [phone, setPhone] = useState('');
   const [restoreId, setRestoreId] = useState('');
   const mode = rewardedMode();
 
@@ -76,6 +78,22 @@ export const PaywallModal: React.FC = () => {
       const token = await buyPass(plan);
       if (token && (await setPass(token))) setMsg({ tone: 'ok', text: 'Payment received. Pro is active and ads are off. Thank you!' });
       else if (token) setMsg({ tone: 'warn', text: 'Payment received but the pass could not be checked. Use "Restore" with your payment id.' });
+    } catch (e) {
+      setMsg({ tone: 'warn', text: (e as Error).message });
+    }
+    setBusy('');
+  };
+
+  const rzpOn = Boolean(cfg?.providers ? cfg.providers.razorpay : cfg?.ready);
+  const cfOn = Boolean(cfg?.providers?.cashfree);
+  const payCashfree = async () => {
+    if (!plan) return;
+    setMsg(null);
+    setBusy('buy');
+    try {
+      const { token, orderId } = await buyPassCashfree(plan, phone);
+      if (token && (await setPass(token))) { setMsg({ tone: 'ok', text: 'Payment received. Pro is active and ads are off. Thank you!' }); setCfOpen(false); }
+      else if (token) setMsg({ tone: 'warn', text: `Payment received but the pass could not be checked. Use "Restore" with ${orderId}.` });
     } catch (e) {
       setMsg({ tone: 'warn', text: (e as Error).message });
     }
@@ -146,9 +164,26 @@ export const PaywallModal: React.FC = () => {
               )}
               <div className="pw-opt-price">{plan ? formatPrice(plan.amount, plan.currency) : '…'} <span>/ {plan ? planLabel(plan) : '30 days'}</span></div>
               <div className="hint">All Pro features, no ads. One-time payment, no auto-renewal. {cfg?.region === 'INTL' ? 'Cards in US dollars.' : 'UPI, cards, wallets.'}</div>
-              <button type="button" className="primary-btn" disabled={!cfg?.ready || !plan || busy !== ''} onClick={buy}>
-                {busy === 'buy' ? 'Opening checkout…' : cfg && !cfg.ready ? 'Payments coming soon' : status.pass ? `Add ${plan ? planLabel(plan) : 'more time'}` : 'Get Pro'}
-              </button>
+              {(rzpOn || !cfOn) && (
+                <button type="button" className="primary-btn" disabled={!rzpOn || !plan || busy !== ''} onClick={buy}>
+                  {busy === 'buy' && !cfOpen ? 'Opening checkout…' : cfg && !cfg.ready ? 'Payments coming soon' : status.pass ? `Add ${plan ? planLabel(plan) : 'more time'}` : 'Get Pro'}
+                </button>
+              )}
+              {cfOn && (cfOpen ? (
+                <form className="pw-cf" onSubmit={(e) => { e.preventDefault(); payCashfree(); }}>
+                  <label htmlFor="pw-phone">Mobile number for the Cashfree receipt</label>
+                  <div className="pw-restore">
+                    <input id="pw-phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile" maxLength={14} value={phone} onChange={(e) => setPhone(e.target.value)} />
+                    <button type="submit" className={rzpOn ? 'sec-btn sm' : 'primary-btn'} disabled={busy !== '' || phone.replace(/\D/g, '').length < 10}>
+                      {busy === 'buy' ? 'Opening…' : 'Pay'}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button type="button" className={rzpOn ? 'link-btn' : 'primary-btn'} disabled={busy !== ''} onClick={() => setCfOpen(true)}>
+                  {rzpOn ? 'Or pay with Cashfree' : status.pass ? `Add ${plan ? planLabel(plan) : 'more time'}` : 'Get Pro'}
+                </button>
+              ))}
             </div>
           </div>
         )}
@@ -158,7 +193,7 @@ export const PaywallModal: React.FC = () => {
         <div className="pw-foot">
           {restoreOpen ? (
             <div className="pw-restore">
-              <input placeholder="pay_XXXXXXXXXXXX" value={restoreId} onChange={(e) => setRestoreId(e.target.value)} />
+              <input aria-label="Payment id" placeholder="pay_… or pb_…" value={restoreId} onChange={(e) => setRestoreId(e.target.value)} />
               <button type="button" className="sec-btn sm" disabled={busy !== '' || !restoreId} onClick={restore}>
                 {busy === 'restore' ? 'Checking…' : 'Restore'}
               </button>

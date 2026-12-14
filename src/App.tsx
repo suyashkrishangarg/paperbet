@@ -64,6 +64,15 @@ export default function App() {
     return () => document.removeEventListener('keydown', onEsc);
   }, []);
 
+  // Back from a full-page Cashfree checkout (in-app browsers): finish the purchase.
+  useEffect(() => {
+    if (!window.location.search.includes('cf_order=')) return;
+    import('./premium/checkout').then(async ({ finishCashfreeReturn }) => {
+      const token = await finishCashfreeReturn();
+      if (token && (await usePremium.getState().setPass(token))) usePremium.getState().openPaywall('Payment received. Pro is active.');
+    });
+  }, []);
+
   const renderGame = () => {
     switch (activeGame) {
       case 'dice':

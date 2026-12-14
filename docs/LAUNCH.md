@@ -132,6 +132,10 @@ Everything else stays free. The gates are in `src/premium/features.ts`.
 3. Add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` as encrypted secrets. Test with `rzp_test_` keys first, then switch to live keys.
 4. Plans live in `server/plans.ts`: India ₹10/week and ₹49/30 days; elsewhere $1/week and $2/30 days.
    USD plans are used only with `PASS_INTERNATIONAL=true`, after Razorpay switches on international payments.
+5. Cashfree (optional second checkout, rupee plans only): set `CASHFREE_APP_ID` and `CASHFREE_SECRET_KEY` as secrets
+   (plus `CASHFREE_ENV=sandbox` for test keys) and whitelist `paperbet.games` in the Cashfree dashboard.
+   With both providers on, the paywall shows Razorpay first and "Or pay with Cashfree" under it; with only one, that one.
+   Cashfree buyers restore Pro with their order id (starts with `pb_`).
 5. Redeploy. The backend is `functions/api/pass/[action].ts` (Cloudflare Pages Functions, free tier) and needs no database:
    - Razorpay's signature is checked on the server.
    - The server returns a pass token signed with your private key.

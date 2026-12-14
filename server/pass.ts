@@ -12,7 +12,7 @@
  *   payments first). Prices and lengths live in server/plans.ts.
  */
 
-export interface PassEnv {
+export interface PassEnv extends CashfreeEnv {
   RAZORPAY_KEY_ID?: string;
   RAZORPAY_KEY_SECRET?: string;
   PASS_SIGNING_KEY?: string;
@@ -28,6 +28,7 @@ export interface PassPayload {
 }
 
 import { findPlan, plansFor, type Region } from './plans';
+import { CashfreeError, cashfreeReady, createCashfreeOrder, paidCashfreeOrder, type CashfreeEnv } from './cashfree';
 
 const PRODUCT = 'paperbet-pro';
 const enc = new TextEncoder();
@@ -115,31 +116,47 @@ function requireConfig(env: PassEnv) {
   if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !env.PASS_SIGNING_KEY) throw new HttpError(503, 'Payments are not configured yet.');
 }
 
+async function issueToken(env: PassEnv, pid: string, paidAt: number, days: number): Promise<Response> {
+  const exp = paidAt + days * 86_400_000;
+  if (exp <= Date.now()) throw new HttpError(410, 'This pass has expired.');
+  const token = await signPass({ v: 1, pid, iat: paidAt, exp }, JSON.parse(env.PASS_SIGNING_KEY!));
+  return json({ token, exp, paymentId: pid });
+}
+
+async function issueCashfree(env: PassEnv, orderId: string): Promise<Response> {
+  if (!cashfreeReady(env) || !env.PASS_SIGNING_KEY) throw new HttpError(503, 'Cashfree payments are not configured yet.');
+  const { pid, paidAt, days } = await paidCashfreeOrder(env, orderId);
+  return issueToken(env, pid, paidAt, days);
+}
+
 async function issueFor(env: PassEnv, payment: RzpPayment): Promise<Response> {
   if (!payment.order_id) throw new HttpError(400, 'Payment is not for a PaperBet Pro order.');
   if (payment.status !== 'captured' && payment.status !== 'authorized') throw new HttpError(402, `Payment status is ${payment.status}.`);
   const order = await rzp<RzpOrder>(env, `/orders/${payment.order_id}`);
   if (order.notes?.product !== PRODUCT) throw new HttpError(400, 'Payment is not for a PaperBet Pro order.');
   if (payment.amount < order.amount || payment.currency !== order.currency) throw new HttpError(400, 'Payment amount does not match.');
-  const days = Number(order.notes?.days) || 30;
-  const iat = payment.created_at * 1000;
-  const exp = iat + days * 86_400_000;
-  if (exp <= Date.now()) throw new HttpError(410, 'This pass has expired.');
-  const token = await signPass({ v: 1, pid: payment.id, iat, exp }, JSON.parse(env.PASS_SIGNING_KEY!));
-  return json({ token, exp, paymentId: payment.id });
+  return issueToken(env, payment.id, payment.created_at * 1000, Number(order.notes?.days) || 30);
 }
 
 export async function handlePass(action: string, request: Request, env: PassEnv): Promise<Response> {
   try {
     if (action === 'config' && request.method === 'GET') {
-      const ready = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.PASS_SIGNING_KEY);
+      const razorpay = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.PASS_SIGNING_KEY);
       const region = regionFor(request, env);
+      const cashfree = Boolean(cashfreeReady(env) && env.PASS_SIGNING_KEY) && region === 'IN';
       const plans = plansFor(region).map(({ id, currency, amount, days }) => ({ id, currency, amount, days }));
-      return json({ ready, keyId: ready ? env.RAZORPAY_KEY_ID : null, region, plans });
+      return json({ ready: razorpay || cashfree, keyId: razorpay ? env.RAZORPAY_KEY_ID : null, region, plans, providers: { razorpay, cashfree } });
     }
     if (request.method !== 'POST') throw new HttpError(405, 'Method not allowed');
-    requireConfig(env);
     const body = (await request.json().catch(() => ({}))) as Record<string, string>;
+    if (action === 'cf-order' || action === 'cf-verify') {
+      if (!cashfreeReady(env) || !env.PASS_SIGNING_KEY) throw new HttpError(503, 'Cashfree payments are not configured yet.');
+      if (action === 'cf-verify') return await issueCashfree(env, String(body.orderId ?? '').trim());
+      if (regionFor(request, env) !== 'IN') throw new HttpError(400, 'Cashfree takes rupee payments only. Use the card checkout.');
+      return json(await createCashfreeOrder(env, body.plan, body.phone, new URL(request.url).origin));
+    }
+    if (action === 'restore' && String(body.paymentId ?? '').trim().startsWith('pb_')) return await issueCashfree(env, String(body.paymentId).trim());
+    requireConfig(env);
 
     if (action === 'order') {
       const region = regionFor(request, env);
@@ -162,13 +179,13 @@ export async function handlePass(action: string, request: Request, env: PassEnv)
     }
     if (action === 'restore') {
       const paymentId = (body.paymentId ?? '').trim();
-      if (!/^pay_[A-Za-z0-9]{6,30}$/.test(paymentId)) throw new HttpError(400, 'Enter a Razorpay payment id (starts with pay_).');
+      if (!/^pay_[A-Za-z0-9]{6,30}$/.test(paymentId)) throw new HttpError(400, 'Enter a Razorpay payment id (starts with pay_) or a Cashfree order id (starts with pb_).');
       const payment = await rzp<RzpPayment>(env, `/payments/${encodeURIComponent(paymentId)}`);
       return await issueFor(env, payment);
     }
     throw new HttpError(404, 'Not found');
   } catch (e) {
-    if (e instanceof HttpError) return json({ error: e.message }, e.status);
+    if (e instanceof HttpError || e instanceof CashfreeError) return json({ error: e.message }, e.status);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 }
