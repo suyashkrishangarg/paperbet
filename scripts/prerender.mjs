@@ -154,7 +154,7 @@ for (const a of STRATEGY_ARTICLES) {
   const p = `/strategies/${a.slug}`;
   const inner = `<p><a href="/strategies">Strategy guides</a> › ${esc(a.name)}</p><h1>${esc(a.title)}</h1><p>${esc(a.description)}</p>
 <!--ad:article-top-->
-${a.sections.map((s) => `<h2>${esc(s.h)}</h2>${s.p.map((x) => `<p>${esc(x)}</p>`).join('')}`).join('\n')}
+${a.sections.map((s, i) => `<h2>${esc(s.h)}</h2>${s.p.map((x) => `<p>${esc(x)}</p>`).join('')}${(i === 1 || i === 3) && i < a.sections.length - 1 ? '\n<!--ad:article-inline-->' : ''}`).join('\n')}
 <div class="card"><h3>Test ${esc(a.name)} free with paper money</h3><p>Run it live or backtest it over a million provably fair bets.</p>
 ${a.tryIn.map((id, i) => `<a class="btn${i ? ' alt' : ''}" href="/${seo.slugOf(id)}">${esc(nameOf(id))}</a>`).join('')}</div>
 <!--ad:article-mid-->
