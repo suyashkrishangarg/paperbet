@@ -26,7 +26,7 @@ export const LiveBetsFeed: React.FC = () => {
     <section className="home-section">
       <div className="home-section-head">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <h2 style={{ fontSize: 16, fontWeight: 800 }}>Your recent bets ({betLog.length})</h2>
+          <h2 className="home-h2">Your recent bets <span className="home-count">{betLog.length}</span></h2>
           <div className="log-filter-pills">
             {([
               ['all', 'All bets'],
@@ -46,7 +46,7 @@ export const LiveBetsFeed: React.FC = () => {
         </div>
 
         <button type="button" className="sec-btn sm" onClick={() => openFairnessModal('verify')}>
-          <ShieldCheck size={13} /> Verify Seed / Nonce
+          <ShieldCheck size={13} /> Verify a bet
         </button>
       </div>
 

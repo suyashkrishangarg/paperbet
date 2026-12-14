@@ -138,7 +138,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ runner, settings, manual, 
       {mode === 'strategy' && strategies.length === 0 && (
         <div className="strat-empty">
           <b>No strategy yet</b>
-          <span>Start from Martingale, Paroli or D'Alembert, or import one an AI wrote from a video.</span>
+          <span>Start from Martingale, Paroli or D'Alembert, or import one an AI wrote from a video (<a href="/docs/strategy-json" target="_blank" rel="noopener">how it works</a>).</span>
           <div className="btn-row">
             <button type="button" className="sec-btn sm accent" onClick={() => openStrategyModal(null)}>New strategy</button>
             <button type="button" className="sec-btn sm" onClick={() => showShare('import')}>Import</button>

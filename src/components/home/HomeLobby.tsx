@@ -2,6 +2,10 @@ import { plainClick, slugOf } from '../../seo';
 import { AdSlot } from '../../ads/AdSlot';
 import {
   Activity,
+  BookOpen,
+  FileCode,
+  Sparkles,
+  Upload,
   ArrowRight,
   Clock,
   Crown,
@@ -22,6 +26,7 @@ import { FAUCET_COOLDOWN_MS, useSimulatorStore } from '../../store/useSimulatorS
 import { GAME_COVERS } from './GameCovers';
 import { LiveBetsFeed } from './LiveBetsFeed';
 import { OnboardingCard } from './OnboardingCard';
+import { useStrategyShare } from '../strategy/shareStore';
 import { SeoContent } from './SeoContent';
 
 export const HomeLobby: React.FC = () => {
@@ -43,6 +48,8 @@ export const HomeLobby: React.FC = () => {
   const openStrategyModal = useSimulatorStore((s) => s.openStrategyModal);
   const setActiveStrategyId = useSimulatorStore((s) => s.setActiveStrategyId);
   const claimFaucet = useSimulatorStore((s) => s.claimFaucet);
+  const openRiskCalcModal = useSimulatorStore((s) => s.openRiskCalcModal);
+  const showShare = useStrategyShare((s) => s.show);
 
   const [category, setCategory] = useState<'all' | 'originals' | 'cards' | 'arcade' | 'favorites'>('all');
   const [search, setSearch] = useState('');
@@ -300,6 +307,9 @@ export const HomeLobby: React.FC = () => {
             <button type="button" className="sec-btn sm" onClick={() => openBacktestModal(true)}>
               <Activity size={13} /> Batch backtest
             </button>
+            <button type="button" className="sec-btn sm" onClick={() => showShare('import')}>
+              <Upload size={13} /> Import
+            </button>
           </div>
         </div>
         {strategies.length === 0 ? (
@@ -355,6 +365,34 @@ export const HomeLobby: React.FC = () => {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="home-section" aria-labelledby="learn-title">
+        <div className="home-section-head">
+          <h2 className="home-h2" id="learn-title">Learn and tools</h2>
+        </div>
+        <div className="learn-grid">
+          <a className="learn-card" href="/strategies">
+            <BookOpen size={18} />
+            <b>Strategy guides</b>
+            <span>How Martingale, Paroli, D'Alembert and stop rules really behave, with numbers.</span>
+          </a>
+          <a className="learn-card" href="/docs/strategy-json">
+            <FileCode size={18} />
+            <b>Strategy JSON and AI docs</b>
+            <span>Give this link to ChatGPT with a YouTube strategy and get a file you can import here.</span>
+          </a>
+          <button type="button" className="learn-card" onClick={() => showShare('ai')}>
+            <Sparkles size={18} />
+            <b>Make a strategy with AI</b>
+            <span>Copy a ready prompt, paste the reply, then backtest it in one click.</span>
+          </button>
+          <button type="button" className="learn-card" onClick={() => openRiskCalcModal(true)}>
+            <ShieldCheck size={18} />
+            <b>Risk calculator</b>
+            <span>See how many losses in a row your bankroll survives before you bet.</span>
+          </button>
+        </div>
       </section>
 
       {/* Real Verified User Bets Table */}

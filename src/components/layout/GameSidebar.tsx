@@ -2,6 +2,7 @@ import { plainClick, slugOf } from '../../seo';
 import {
   Activity,
   Bomb,
+  BookOpen,
   Box,
   ChevronLeft,
   ChevronRight,
@@ -9,6 +10,7 @@ import {
   Coins,
   Crown,
   Dices,
+  FileCode,
   Flame,
   Gem,
   Grid,
@@ -206,6 +208,27 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({ mobileOpen, onCloseMob
             </React.Fragment>
           );
         })}
+
+        <div className="nav-group-label">Learn</div>
+        <a className="nav-item" href="/strategies" title="Betting strategy guides">
+          <span className="nav-item-left">
+            <BookOpen size={16} />
+            <span className="nav-item-label">Strategy guides</span>
+          </span>
+        </a>
+        <a className="nav-item" href="/docs/strategy-json" title="Strategy JSON format and AI import docs">
+          <span className="nav-item-left">
+            <FileCode size={16} />
+            <span className="nav-item-label">Strategy JSON &amp; AI docs</span>
+          </span>
+        </a>
+
+        <nav className="nav-legal" aria-label="Site">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/refunds">Refunds</a>
+          <a href="/contact">Contact</a>
+        </nav>
       </div>
     </aside>
   );

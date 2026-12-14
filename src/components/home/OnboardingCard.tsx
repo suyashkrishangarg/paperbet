@@ -38,7 +38,7 @@ export const OnboardingCard: React.FC = () => {
     },
     {
       title: 'Build a strategy',
-      body: 'Start from Martingale or Paroli, or paste one an AI wrote from a video.',
+      body: 'Start from Martingale or Paroli, or let an AI write one from a video using our docs.',
       done: strategies > 0,
       action: 'Open builder',
       run: () => openStrategyModal(null),

@@ -2523,3 +2523,20 @@ input[type="checkbox"] { accent-color: var(--green); }
 .hwc-row > div:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .strategy-row { display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; align-items: center; }
 .toggle-pill button { padding: 0 9px; white-space: nowrap; }
+
+/* Learn links */
+.learn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.learn-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 16px; background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: var(--radius-md); color: var(--text-main); text-decoration: none; font: inherit; cursor: pointer; transition: transform .15s var(--ease), border-color .15s var(--ease); }
+.learn-card:hover { transform: translateY(-2px); border-color: #3a3e49; }
+.learn-card svg { color: var(--green); margin-bottom: 4px; }
+.learn-card b { font-size: 15px; font-weight: 600; }
+.learn-card span { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+@media (max-width: 1100px) { .learn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .learn-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .learn-card:hover { transform: none; } }
+.nav-legal { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 14px 10px 4px; margin-top: 8px; border-top: 1px solid var(--border-soft); }
+.nav-legal a { font-size: 13px; color: var(--text-dim); text-decoration: none; }
+.nav-legal a:hover { color: var(--text-main); }
+.nav-rail.collapsed .nav-legal { display: none; }
+.strat-empty a { color: var(--text-main); text-decoration: underline; text-decoration-color: #4a4e5a; text-underline-offset: 3px; }
+.home-section-head > div > small.hint { display: block; margin-top: 4px; }

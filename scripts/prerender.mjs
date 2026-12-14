@@ -136,16 +136,17 @@ const articlePage = (title, desc, p, inner, head) => `<!DOCTYPE html>
 ${head}
 <style>
 body{margin:0;background:#0c0d11;color:#c9cbd6;font:16px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-a{color:#9d8bff}header{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto;padding:18px 20px}
-.logo{font-weight:800;font-size:20px;color:#fff;text-decoration:none}.logo b{color:#2ee6a6}
-.btn{display:inline-block;background:#2ee6a6;color:#06281c;font-weight:800;padding:10px 18px;border-radius:10px;text-decoration:none;margin:4px 6px 4px 0}
+a{color:#f4f5f7;text-decoration-color:#4a4e5a;text-underline-offset:3px}a:hover{text-decoration-color:#2ee6a6}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:820px;margin:0 auto;padding:18px 20px}
+.top-nav{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:15px}.top-nav a{color:#a3a8b4;text-decoration:none}.top-nav a:hover{color:#fff}.top-nav a.btn,.top-nav a.btn:hover{color:#06281c;margin:0}
+.logo{font-weight:650;font-size:20px;color:#fff;text-decoration:none}.logo b{color:#2ee6a6}
+.btn{display:inline-block;background:#2ee6a6;color:#06281c;font-weight:600;padding:10px 18px;border-radius:8px;text-decoration:none;margin:4px 6px 4px 0}
 .btn.alt{background:#23252e;color:#fff}main{max-width:820px;margin:0 auto;padding:8px 20px 60px}
 h1{color:#fff;font-size:32px;line-height:1.25;margin:16px 0}h2{color:#fff;font-size:22px;margin-top:32px}h3{color:#fff;font-size:17px}
-.card{background:#15161c;border:1px solid #262833;border-radius:14px;padding:18px 20px;margin:24px 0}
+.card{background:#15161c;border:1px solid #262833;border-radius:12px;padding:18px 20px;margin:24px 0}
 .ad-slot{margin:24px 0}footer{max-width:820px;margin:0 auto;padding:20px;font-size:13px;color:#7d8090;border-top:1px solid #262833}
 </style>
 <!--ads-head-->
-</head><body><header><a class="logo" href="/">Paper<b>Bet</b></a><a class="btn" href="/dice">Open simulator</a></header>
+</head><body><header><a class="logo" href="/">Paper<b>Bet</b></a><nav class="top-nav" aria-label="Main"><a href="/">Games</a><a href="/strategies">Strategy guides</a><a href="/docs/strategy-json">AI docs</a><a class="btn" href="/dice">Open simulator</a></nav></header>
 <main>${inner}</main>
 <footer>${BRAND.name} is a free simulator that uses paper money only. Nothing can be bought, won or withdrawn. No betting strategy beats the house edge. 18+. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/contact">Contact</a> · <a href="/strategies">Strategy guides</a> · <a href="/docs/strategy-json">Strategy JSON / AI import</a></footer>
 </body></html>`;
@@ -292,7 +293,7 @@ ${sec('Failed or duplicate payments', 'If money was debited but Pro was not acti
   const p = docs.DOCS_PATH;
   const title = `Strategy JSON format & AI import | ${BRAND.name}`;
   const desc = 'Write betting strategies as JSON or let ChatGPT convert one from a video, then test it in PaperBet with one link. Fields, rules, actions, games and examples.';
-  const extraCss = '<style>pre{background:#15161c;border:1px solid #262833;border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;color:#e7e3ff}.tw{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{border:1px solid #262833;padding:7px 9px;text-align:left;vertical-align:top}th{background:#15161c;color:#fff}</style>';
+  const extraCss = '<style>pre{background:#15161c;border:1px solid #262833;border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;color:#e6e8ec}.tw{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{border:1px solid #262833;padding:7px 9px;text-align:left;vertical-align:top}th{background:#15161c;color:#fff}</style>';
   const inner = `<p style="font-size:14px"><a href="/strategies">Strategy guides</a> › Strategy JSON · <a href="${p}.md">Markdown</a> · <a href="/strategy.schema.json">JSON Schema</a> · <a href="/llms.txt">llms.txt</a></p>\n${mdToHtml(md)}`;
   const techLd = ldJson({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: title, description: desc, url: abs(p), publisher: { '@type': 'Organization', name: BRAND.name } });
   writePage(p, articlePage(title, desc, p, inner, extraCss + '\n' + techLd + '\n' + crumbLd([[BRAND.name, '/'], ['Strategy guides', '/strategies'], ['Strategy JSON', p]])).replace('<!--ads-head-->', ''));
