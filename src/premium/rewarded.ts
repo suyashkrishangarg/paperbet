@@ -1,13 +1,22 @@
 /**
  * Rewarded ads ("watch an ad to unlock Pro for an hour").
- * Production: Google Ad Manager rewarded web ads (set VITE_GAM_REWARDED_UNIT, e.g. /1234567/paperbet_rewarded).
- * Dev or ?adpreview without a unit: a simulated 10-second ad so the flow can be tested.
+ * 1. Google Ad Manager rewarded web ads, when VITE_GAM_REWARDED_UNIT is set (e.g. /1234567/paperbet_rewarded).
+ * 2. Otherwise, with A-ADS on: an A-ADS banner kept on screen for REWARDED_BANNER_SECONDS
+ *    (VITE_AADS_UNIT_REWARDED, or the shared VITE_AADS_UNIT). The countdown pauses while the tab is hidden.
+ * 3. Dev or ?adpreview with neither: a simulated 10-second ad so the flow can be tested.
  */
-import { adPreview } from '../ads/config';
+import { AD_PROVIDERS, adPreview } from '../ads/config';
 
 const UNIT = import.meta.env.VITE_GAM_REWARDED_UNIT as string | undefined;
-export type RewardedMode = 'gam' | 'simulated' | 'none';
-export const rewardedMode = (): RewardedMode => (UNIT ? 'gam' : import.meta.env.DEV || adPreview ? 'simulated' : 'none');
+const env = import.meta.env as Record<string, string | undefined>;
+/** A-ADS unit used for the banner unlock, or '' if A-ADS is off. */
+export const AADS_REWARDED_UNIT = AD_PROVIDERS.includes('aads')
+  ? (env.VITE_AADS_UNIT_REWARDED || env.VITE_AADS_UNIT || '').trim().replace(/\D/g, '')
+  : '';
+export const REWARDED_BANNER_SECONDS = Math.min(120, Math.max(10, Number(env.VITE_REWARDED_BANNER_SECONDS) || 30));
+export type RewardedMode = 'gam' | 'banner' | 'simulated' | 'none';
+export const rewardedMode = (): RewardedMode =>
+  UNIT ? 'gam' : AADS_REWARDED_UNIT ? 'banner' : import.meta.env.DEV || adPreview ? 'simulated' : 'none';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type GT = any;

@@ -2096,6 +2096,7 @@ button:focus:not(:focus-visible) { outline: none; }
 .pw-sim { text-align: center; }
 .pw-sim-box { height: 160px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: repeating-linear-gradient(45deg, #1b1d24, #1b1d24 10px, #20222b 10px, #20222b 20px); border: 1px dashed #3a3d4a; color: var(--text-muted); font-weight: 700; }
 .pw-sim-box b { font-size: 36px; color: var(--text); }
+.pw-ad-frame { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 270px; }
 .pw-foot { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
 .pw-foot .hint { margin: 0; font-size: var(--fs-xs); }
 .pw-restore { display: flex; gap: 8px; }

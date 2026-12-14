@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#0c0d11">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,11 +12,12 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- The prerendered text inside #root is for crawlers and no-JS visitors. With JS on, hide it
          so it doesn't flash before React mounts (React replaces it, and renders the same guide). -->
-    <script>document.documentElement.className += ' js';</script>
-    <style>
-      html, body { background: #0c0d11; margin: 0; }
-      .js #root > .prerender { display: none; }
-    </style>
+    <!-- Plain inline script (Vite leaves it alone; an inline <style> intermittently breaks vite build). -->
+    <script>
+      document.documentElement.className += ' js';
+      document.head.appendChild(document.createElement('style')).textContent =
+        'html,body{background:#0c0d11;margin:0}.js #root>.prerender{display:none}';
+    </script>
     <!--canonical-->
 
     <meta property="og:type" content="website" />

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Crown, PlayCircle, X } from 'lucide-react';
 import { buyPass, formatRupees, getPassConfig, restorePass, type PassConfig } from '../../premium/checkout';
-import { rewardedMode, showGamRewarded } from '../../premium/rewarded';
+import { AADS_REWARDED_UNIT, REWARDED_BANNER_SECONDS, rewardedMode, showGamRewarded } from '../../premium/rewarded';
 import { formatLeft, REWARD_MINUTES, usePremium, useProStatus } from '../../premium/usePremium';
 import { FREE_LIMITS } from '../../premium/features';
 
@@ -32,9 +32,16 @@ export const PaywallModal: React.FC = () => {
     getPassConfig().then(setCfg);
   }, [open]);
 
-  // Simulated rewarded ad (dev / ?adpreview only)
+  // Timed ad: the A-ADS banner unlock, or the simulated ad in dev / ?adpreview.
+  // The countdown only runs while the tab is visible, so it can't be skipped by switching tabs.
+  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
   useEffect(() => {
-    if (sim <= 0) return;
+    const on = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  useEffect(() => {
+    if (sim <= 0 || hidden) return;
     const t = setTimeout(() => {
       if (sim === 1) {
         grantRewarded();
@@ -44,13 +51,14 @@ export const PaywallModal: React.FC = () => {
       setSim(sim - 1);
     }, 1000);
     return () => clearTimeout(t);
-  }, [sim, grantRewarded]);
+  }, [sim, hidden, grantRewarded]);
 
   if (!open) return null;
 
   const watchAd = async () => {
     setMsg(null);
     if (mode === 'simulated') { setBusy('ad'); setSim(10); return; }
+    if (mode === 'banner') { setBusy('ad'); setSim(REWARDED_BANNER_SECONDS); return; }
     setBusy('ad');
     const r = await showGamRewarded();
     setBusy('');
@@ -108,8 +116,23 @@ export const PaywallModal: React.FC = () => {
 
         {sim > 0 ? (
           <div className="pw-sim">
-            <div className="pw-sim-box">Simulated ad (dev preview)<b>{sim}s</b></div>
-            <p className="hint">In production this is a real Google Ad Manager rewarded video.</p>
+            {mode === 'banner' ? (
+              <>
+                <div className="pw-ad-frame">
+                  <span className="ad-label">Advertisement</span>
+                  <iframe title="Advertisement" data-aa={AADS_REWARDED_UNIT} src={`https://acceptable.a-ads.com/${AADS_REWARDED_UNIT}/?size=Adaptive`}
+                    width={300} height={250} scrolling="no" style={{ border: 0, padding: 0, overflow: 'hidden', background: 'transparent', display: 'block', margin: '0 auto' }} />
+                </div>
+                <p className="hint">
+                  {hidden ? 'Paused: keep this tab open to finish.' : <>Pro unlocks in <b>{sim}s</b>. Keep this tab open.</>}
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="pw-sim-box">Simulated ad (dev preview)<b>{sim}s</b></div>
+                <p className="hint">In production this is a real ad.</p>
+              </>
+            )}
           </div>
         ) : (
           <div className="pw-options">
