@@ -1,6 +1,8 @@
 import { gameDescription, gameFromSlug, gameTitle, HOME_DESCRIPTION, HOME_TITLE, slugOf } from './seo';
 import { ALL_GAMES } from './engine/games';
 import { useSimulatorStore } from './store/useSimulatorStore';
+import { decodeStrategyHash } from './engine/strategyFormat';
+import { useStrategyShare } from './components/strategy/shareStore';
 
 /**
  * Tiny path router: "/" is the lobby, "/<game-slug>" opens a game.
@@ -39,8 +41,18 @@ const syncMeta = () => {
   else setMeta(HOME_TITLE, HOME_DESCRIPTION);
 };
 
+/** "/dice#strategy=…" (from Share, an AI or the docs): open the import window with it, then tidy the URL. */
+const importFromHash = () => {
+  const text = decodeStrategyHash(window.location.hash);
+  if (text === null) return;
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  useStrategyShare.getState().show('import', text, true);
+};
+
 export function initRouter() {
   applyLocation();
+  importFromHash();
+  window.addEventListener('hashchange', importFromHash);
   syncMeta();
   window.addEventListener('popstate', () => {
     applyLocation();

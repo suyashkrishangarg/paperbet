@@ -76,24 +76,34 @@ export const OP_LABELS: Record<NonNullable<StrategyCondition['op']>, string> = {
   lte: '≤',
 };
 
-export function describeCondition(c: StrategyCondition): string {
+/** Plain-English summary of a rule, e.g. "Every loss → Increase bet by 100%" or "If session profit ≥ $50 → Stop". */
+export function describeCondition(c: StrategyCondition, sym = '₹'): string {
   const act = ACTION_META[c.action];
-  const valStr = !act.needsVal
-    ? ''
-    : c.action === 'set_param'
-    ? ` ${c.param ?? '?'} = ${c.value}`
-    : act.unit === '₹'
-    ? ` ${formatINR(c.value)}`
-    : act.unit === '×'
-    ? ` ${c.value}×`
-    : ` ${c.value}%`;
+  const money = (v: number) => formatINR(v, sym);
+  const v = Number(c.value) || 0;
+  const doing: Record<StrategyCondition['action'], string> = {
+    increase_bet_pct: `Increase bet by ${v}%`, decrease_bet_pct: `Decrease bet by ${v}%`,
+    add_bet_flat: `Add ${money(v)} to bet`, sub_bet_flat: `Subtract ${money(v)} from bet`, set_bet: `Set bet to ${money(v)}`, reset_bet: 'Reset bet',
+    increase_chance_pct: `Increase win chance by ${v}%`, decrease_chance_pct: `Decrease win chance by ${v}%`,
+    add_chance_flat: `Add ${v} pts to win chance`, sub_chance_flat: `Subtract ${v} pts from win chance`, set_chance: `Set win chance to ${v}%`, reset_chance: 'Reset win chance',
+    set_multiplier: `Set multiplier to ${v}×`, add_multiplier_flat: `Add ${v}× to multiplier`,
+    switch_over_under: 'Switch side', set_param: `Set ${c.param ?? '?'} to ${v}`, reset_params: 'Reset game settings', stop_autobet: 'Stop',
+  };
+  const then = doing[c.action] ?? act.label;
   if (c.type === 'bet') {
-    const whenLbl = WHEN_LABELS[c.when ?? 'every'];
-    return `On ${whenLbl} ${c.count ?? 1} ${c.metric} → ${act.label.replace(/\s*\([^)]*\)/, '')}${valStr}`;
+    const n = Math.max(0, Math.floor(Number(c.count) || 0));
+    const word = (k: number) => (c.metric === 'wins' ? (k === 1 ? 'win' : 'wins') : c.metric === 'losses' ? (k === 1 ? 'loss' : 'losses') : k === 1 ? 'bet' : 'bets');
+    const when =
+      c.when === 'every_streak' ? `Every streak of ${n} ${word(n)}`
+      : c.when === 'first_streak' ? `First streak of ${n} ${word(n)}`
+      : c.when === 'streak_gt' ? `Streak above ${n} ${word(2)}`
+      : c.when === 'streak_lt' ? `Streak below ${n} ${word(2)}`
+      : n === 1 ? `Every ${word(1)}` : `Every ${n} ${word(n)}`;
+    return `${when} → ${then}`;
   }
   const thresh = Number(c.threshold ?? c.value) || 0;
-  const opLbl = OP_LABELS[c.op ?? 'gte'];
-  return `If ${c.metric.toUpperCase()} ${opLbl} ${formatINR(thresh)} → ${act.label.replace(/\s*\([^)]*\)/, '')}${valStr}`;
+  const what = c.metric === 'balance' ? 'balance' : c.metric === 'loss' ? 'session loss' : 'session profit';
+  return `If ${what} ${OP_LABELS[c.op ?? 'gte']} ${money(thresh)} → ${then}`;
 }
 
 export function getDefaultStrategies(): StrategyDefinition[] {

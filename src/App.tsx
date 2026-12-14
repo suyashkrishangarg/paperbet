@@ -31,6 +31,8 @@ import { FairnessModal } from './components/modals/FairnessModal';
 import { GameInfoModal } from './components/modals/GameInfoModal';
 import { RiskCalcModal } from './components/modals/RiskCalcModal';
 import { StrategyModal } from './components/modals/StrategyModal';
+import { StrategyShareModal } from './components/strategy/StrategyShareModal';
+import { useStrategyShare } from './components/strategy/shareStore';
 import { WalletModal } from './components/modals/WalletModal';
 import { useSimulatorStore } from './store/useSimulatorStore';
 
@@ -52,6 +54,7 @@ export default function App() {
         if (st.riskCalcModalOpen) st.openRiskCalcModal(false);
         if (st.gameInfoModalOpen) st.openGameInfoModal(false);
         if (st.accountModalOpen) st.openAccountModal(false);
+        useStrategyShare.getState().close();
         setMobileMenuOpen(false);
       }
     };
@@ -125,6 +128,7 @@ export default function App() {
       <WalletModal />
       <FairnessModal />
       <StrategyModal />
+      <StrategyShareModal />
       <BacktestModal />
       <RiskCalcModal />
       <GameInfoModal />

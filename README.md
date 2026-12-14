@@ -38,6 +38,7 @@ Free, no sign-up and no download: it runs in your browser and you start with a p
   - Every outcome comes from HMAC-SHA256 of a server seed, client seed and nonce, the scheme used by popular crypto casino originals.
   - The seed verifier lets you check any result by hand.
   - Tests compare the engine against an independent reference implementation built on Node's crypto.
+- **Strategy JSON + AI import:** strategies are plain JSON with [public docs](https://paperbet.games/docs/strategy-json), a [JSON Schema](https://paperbet.games/strategy.schema.json) and [llms.txt](https://paperbet.games/llms.txt). Ask ChatGPT or Claude to convert a strategy from a video, then open `paperbet.games/<game>#strategy=<URL-encoded JSON>` to import and backtest it.
 - **Static site:** the whole simulator runs in the browser; the only server code is the optional payment API.
 
 ## Tech

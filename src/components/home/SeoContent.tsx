@@ -66,7 +66,7 @@ export const SeoContent: React.FC = () => (
       casino. If gambling is causing you problems, please seek help.
     </p>
     <p className="seo-disclaimer">
-      <a href="/strategies">Betting strategy guides</a> · <a href="/strategies/martingale">Martingale simulator</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/contact">Contact</a>
+      <a href="/strategies">Betting strategy guides</a> · <a href="/strategies/martingale">Martingale simulator</a> · <a href="/docs/strategy-json">Strategy JSON &amp; AI import</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/contact">Contact</a>
     </p>
   </section>
 );

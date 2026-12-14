@@ -4,6 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { pathToFileURL } from 'node:url';
+import { build as esbuild } from 'esbuild';
 import { loadEnv } from 'vite';
 
 // Same env vars as the app (.env files + process env), see src/ads/config.ts.
@@ -92,7 +94,7 @@ const siteLd = ldJson({
 const homeHtml = () => `<main class="prerender"><h1>${esc(BRAND.name)}: free betting strategy simulator with paper money</h1>
 <p>${esc(BRAND.description)}</p>
 <h2>Games</h2><ul>${ALL_GAMES.map((g) => `<li><a href="/${seo.slugOf(g.id)}">${esc(g.name)} simulator</a>: ${esc(g.tagline)}</li>`).join('')}</ul>
-<h2>Betting strategy guides</h2><ul>${STRATEGY_ARTICLES.map((a) => `<li><a href="/strategies/${a.slug}">${esc(a.title)}</a></li>`).join('')}</ul>
+<h2>Betting strategy guides</h2><p><a href="/docs/strategy-json">Turn any strategy into PaperBet JSON with AI</a></p><ul>${STRATEGY_ARTICLES.map((a) => `<li><a href="/strategies/${a.slug}">${esc(a.title)}</a></li>`).join('')}</ul>
 <p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a></p></main>`;
 writePage('/', render(seo.HOME_TITLE, seo.HOME_DESCRIPTION, 'PaperBet – free betting strategy simulator', '/', { faq: true, head: '\n    ' + siteLd, body: homeHtml() }));
 
@@ -145,7 +147,7 @@ h1{color:#fff;font-size:32px;line-height:1.25;margin:16px 0}h2{color:#fff;font-s
 <!--ads-head-->
 </head><body><header><a class="logo" href="/">Paper<b>Bet</b></a><a class="btn" href="/dice">Open simulator</a></header>
 <main>${inner}</main>
-<footer>${BRAND.name} is a free simulator that uses paper money only. Nothing can be bought, won or withdrawn. No betting strategy beats the house edge. 18+. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/contact">Contact</a> · <a href="/strategies">Strategy guides</a></footer>
+<footer>${BRAND.name} is a free simulator that uses paper money only. Nothing can be bought, won or withdrawn. No betting strategy beats the house edge. 18+. · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/contact">Contact</a> · <a href="/strategies">Strategy guides</a> · <a href="/docs/strategy-json">Strategy JSON / AI import</a></footer>
 </body></html>`;
 
 for (const a of STRATEGY_ARTICLES) {
@@ -225,6 +227,79 @@ ${sec('Failed or duplicate payments', 'If money was debited but Pro was not acti
     routes.push(`/${slug}`);
   }
   if (!email) console.warn('prerender: VITE_CONTACT_EMAIL is not set; the terms/refunds/contact pages show a placeholder.');
+}
+
+// ── Strategy JSON docs for people and AI assistants, generated from the engine's own tables ──
+{
+  // Bundle with esbuild: the docs import the real engine (actions, game capabilities), not a copy.
+  const cache = path.resolve('node_modules/.cache/paperbet');
+  fs.mkdirSync(cache, { recursive: true });
+  const outfile = path.join(cache, 'strategyDocs.mjs');
+  await esbuild({ entryPoints: ['src/content/strategyDocs.ts'], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'error' });
+  const docs = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
+  const site = siteUrl || 'https://paperbet.games';
+  const md = docs.strategyDocsMarkdown(site);
+
+  // Small Markdown → HTML for the subset the docs use (headings, lists, tables, code, links, bold, italics).
+  const inline = (t) => esc(t)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+|\/[^)\s]*)\)/g, (_, a, h) => `<a href="${h}">${a}</a>`)
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (_, pre, u) => `${pre}<a href="${u}">${u}</a>`);
+  const mdToHtml = (src) => {
+    const out = [];
+    const lines = src.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (l.startsWith('```')) {
+        const buf = [];
+        while (++i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i]);
+        out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`);
+      } else if (/^#{1,3} /.test(l)) {
+        const n = l.match(/^#+/)[0].length;
+        const text = l.slice(n + 1);
+        const id = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        out.push(`<h${n} id="${id}">${inline(text)}</h${n}>`);
+      } else if (l.startsWith('|')) {
+        const rows = [];
+        while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+        i--;
+        const cells = (r) => r.slice(1, -1).split(' | ').map((c) => c.trim());
+        out.push(`<div class="tw"><table><thead><tr>${cells(rows[0]).map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(2).map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      } else if (/^\s*(-|\d+\.) /.test(l)) {
+        const ordered = /^\d+\./.test(l.trim());
+        const items = [];
+        while (i < lines.length && /^\s*(-|\d+\.) /.test(lines[i])) {
+          const sub = /^\s{2,}/.test(lines[i]);
+          const txt = inline(lines[i].replace(/^\s*(-|\d+\.) /, ''));
+          if (sub && items.length) items[items.length - 1] += `<ul><li>${txt}</li></ul>`;
+          else items.push(txt);
+          i++;
+        }
+        i--;
+        const tag = ordered ? 'ol' : 'ul';
+        out.push(`<${tag}>${items.map((x) => `<li>${x}</li>`).join('').replace(/<\/ul><\/li><li><ul>/g, '')}</${tag}>`);
+      } else if (l.trim()) {
+        const buf = [l];
+        while (i + 1 < lines.length && lines[i + 1].trim() && !/^(#|\||```|\s*(-|\d+\.) )/.test(lines[i + 1])) buf.push(lines[++i]);
+        out.push(`<p>${inline(buf.join(' '))}</p>`);
+      }
+    }
+    return out.join('\n');
+  };
+
+  const p = docs.DOCS_PATH;
+  const title = `Strategy JSON format & AI import | ${BRAND.name}`;
+  const desc = 'Write betting strategies as JSON or let ChatGPT convert one from a video, then test it in PaperBet with one link. Fields, rules, actions, games and examples.';
+  const extraCss = '<style>pre{background:#15161c;border:1px solid #262833;border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;color:#e7e3ff}.tw{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{border:1px solid #262833;padding:7px 9px;text-align:left;vertical-align:top}th{background:#15161c;color:#fff}</style>';
+  const inner = `<p style="font-size:14px"><a href="/strategies">Strategy guides</a> › Strategy JSON · <a href="${p}.md">Markdown</a> · <a href="/strategy.schema.json">JSON Schema</a> · <a href="/llms.txt">llms.txt</a></p>\n${mdToHtml(md)}`;
+  const techLd = ldJson({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: title, description: desc, url: abs(p), publisher: { '@type': 'Organization', name: BRAND.name } });
+  writePage(p, articlePage(title, desc, p, inner, extraCss + '\n' + techLd + '\n' + crumbLd([[BRAND.name, '/'], ['Strategy guides', '/strategies'], ['Strategy JSON', p]])).replace('<!--ads-head-->', ''));
+  routes.push(p);
+  fs.writeFileSync(path.join(dist, `${p.slice(1)}.md`), md);
+  fs.writeFileSync(path.join(dist, 'strategy.schema.json'), JSON.stringify(docs.strategySchema(site), null, 2) + '\n');
+  fs.writeFileSync(path.join(dist, 'llms.txt'), docs.llmsTxt(site));
 }
 
 // ads.txt: required by AdSense and most networks to sell your inventory.

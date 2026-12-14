@@ -1,4 +1,5 @@
 import { ArrowLeftRight } from 'lucide-react';
+import { useStrategyShare } from '../strategy/shareStore';
 import { strategyNeedsPro } from '../../premium/features';
 import { requirePro } from '../../premium/usePremium';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -42,8 +43,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
   const runStats = useSimulatorStore((s) => s.runStats);
 
   const setActiveStrategyId = useSimulatorStore((s) => s.setActiveStrategyId);
-  const deleteStrategy = useSimulatorStore((s) => s.deleteStrategy);
-  const importStrategies = useSimulatorStore((s) => s.importStrategies);
+  const showShare = useStrategyShare((s) => s.show);
   const openStrategyModal = useSimulatorStore((s) => s.openStrategyModal);
   const openFairnessModal = useSimulatorStore((s) => s.openFairnessModal);
   const recordSingleOutcome = useSimulatorStore((s) => s.recordSingleOutcome);
@@ -77,8 +77,6 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
   const [stopBanner, setStopBanner] = useState<StopBannerInfo | null>(null);
   const [lastFloatRoll, setLastFloatRoll] = useState<{ roll: number; won: boolean } | null>(null);
 
-  const [jsonOpen, setJsonOpen] = useState(false);
-  const [jsonText, setJsonText] = useState('');
 
   const workerRef = useRef<Worker | null>(null);
   const fbTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -668,42 +666,24 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
               >
                 Edit
               </button>
-              <button
-                type="button"
-                className="sec-btn sm danger"
-                disabled={!activeStrat}
-                onClick={() => {
-                  if (activeStrat) deleteStrategy(activeStrat.id);
-                }}
-              >
-                Delete
+              <button type="button" className="sec-btn sm" onClick={() => showShare(activeStrat ? 'share' : 'import')}>
+                Import / share
               </button>
             </div>
 
             <div className="field-group">
               <div className="field-header">
                 <span>Active Conditions (Top → Bottom)</span>
-                <button
-                  type="button"
-                  className="sec-btn sm"
-                  style={{ padding: '2px 7px', fontSize: 10.5 }}
-                  onClick={() => {
-                    setJsonText(JSON.stringify(strategies, null, 2));
-                    setJsonOpen(true);
-                  }}
-                >
-                  JSON
-                </button>
               </div>
               <div className="strat-preview">
                 {!activeStrat ? (
-                  <div className="hint">No strategy selected. Click &ldquo;+ New&rdquo; to build one, or import JSON.</div>
+                  <div className="hint">No strategy selected. Click &ldquo;+ New&rdquo; to build one, or use Import / share.</div>
                 ) : activeStrat.conditions.length === 0 ? (
                   <div className="hint">No conditions — flat betting.</div>
                 ) : (
                   activeStrat.conditions.map((c, idx) => (
                     <div key={idx} className="strat-rule-chip">
-                      {idx + 1}. {describeCondition(c)}
+                      {idx + 1}. {describeCondition(c, sym)}
                     </div>
                   ))
                 )}
@@ -959,78 +939,6 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
         <GameFooter />
       </div>
 
-      {/* Strategy JSON Export/Import Modal */}
-      {jsonOpen && (
-        <div
-          className="modal-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setJsonOpen(false);
-          }}
-        >
-          <div className="modal" style={{ maxWidth: 560 }}>
-            <div className="modal-header">
-              <h2>Export / Import Strategies (JSON)</h2>
-              <button type="button" className="close-btn" onClick={() => setJsonOpen(false)}>
-                &times;
-              </button>
-            </div>
-            <textarea
-              className="mono"
-              style={{
-                width: '100%',
-                height: 220,
-                background: 'var(--bg-input)',
-                color: '#fff',
-                border: '2px solid var(--border)',
-                borderRadius: 6,
-                padding: 10,
-              }}
-              value={jsonText}
-              onChange={(e) => setJsonText(e.target.value)}
-            />
-            <div className="btn-row" style={{ justifyContent: 'space-between' }}>
-              <button
-                type="button"
-                className="sec-btn"
-                onClick={() => {
-                  if (navigator.clipboard) void navigator.clipboard.writeText(jsonText);
-                }}
-              >
-                Copy JSON
-              </button>
-              <div className="btn-row">
-                <button
-                  type="button"
-                  className="sec-btn"
-                  onClick={() => setJsonText(JSON.stringify([activeStrat], null, 2))}
-                >
-                  Only Active Strat
-                </button>
-                <button
-                  type="button"
-                  className="sec-btn accent"
-                  onClick={() => {
-                    try {
-                      let parsed = JSON.parse(jsonText);
-                      if (!Array.isArray(parsed)) parsed = [parsed];
-                      const count = importStrategies(parsed);
-                      setStatus({
-                        text: count > 0 ? `Imported ${count} strategy(s)` : 'No new non-duplicate strategies found.',
-                        tone: count > 0 ? 'ok' : 'warn',
-                      });
-                      setJsonOpen(false);
-                    } catch (err) {
-                      window.alert('Invalid JSON: ' + String(err));
-                    }
-                  }}
-                >
-                  Import &amp; Merge
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

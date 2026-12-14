@@ -171,6 +171,12 @@ export interface StrategyDefinition {
   name: string;
   defaults: StrategyDefaults;
   conditions: StrategyCondition[];
+  /** Optional notes, e.g. where the strategy came from. */
+  description?: string;
+  /** Optional link to the source (a video or post). */
+  source?: string;
+  /** Optional game the strategy was designed for. */
+  game?: GameId;
 }
 
 export interface AutoBetConfig {

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useStrategyShare } from '../strategy/shareStore';
 import { formatINR, formatInputNum, round8 } from '../../engine/math';
 import { actionSupported, describeCondition } from '../../engine/strategies';
 import { conditionNeedsPro } from '../../premium/features';
@@ -39,7 +40,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ runner, settings, manual, 
   const runStats = useSimulatorStore((s) => s.runStats);
   const setActiveStrategyId = useSimulatorStore((s) => s.setActiveStrategyId);
   const openStrategyModal = useSimulatorStore((s) => s.openStrategyModal);
-  const deleteStrategy = useSimulatorStore((s) => s.deleteStrategy);
+  const showShare = useStrategyShare((s) => s.show);
   const openBacktestModal = useSimulatorStore((s) => s.openBacktestModal);
 
   const { mode, running, auto, setAuto, activeStrat } = runner;
@@ -156,7 +157,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ runner, settings, manual, 
           <div className="strat-btn-grid">
             <button type="button" className="sec-btn sm accent" disabled={running} onClick={() => openStrategyModal(null)}>+ New</button>
             <button type="button" className="sec-btn sm" disabled={running || !strat} onClick={() => strat && openStrategyModal(strat.id)}>Edit</button>
-            <button type="button" className="sec-btn sm danger" disabled={running || !strat} onClick={() => strat && deleteStrategy(strat.id)}>Delete</button>
+            <button type="button" className="sec-btn sm" onClick={() => showShare(strat ? 'share' : 'import')}>Import / share</button>
           </div>
 
           <div className="field-group">
@@ -168,13 +169,13 @@ export const GamePanel: React.FC<GamePanelProps> = ({ runner, settings, manual, 
 
           <div className="strat-preview">
             {!strat ? (
-              <div className="hint">Build a strategy with + New, or pick a template inside the builder.</div>
+              <div className="hint">Build one with + New, or import one (even from a video, with AI) via Import / share.</div>
             ) : strat.conditions.length === 0 ? (
               <div className="hint">No rules: flat betting.</div>
             ) : (
               strat.conditions.map((c, i) => (
                 <div key={i} className={`strat-rule-chip ${actionSupported(runner.gameId, c.action) ? '' : 'muted'}`}>
-                  {i + 1}. {describeCondition(c)}{!pro && conditionNeedsPro(c) && <span className="pro-tag">PRO</span>}
+                  {i + 1}. {describeCondition(c, sym)}{!pro && conditionNeedsPro(c) && <span className="pro-tag">PRO</span>}
                 </div>
               ))
             )}
