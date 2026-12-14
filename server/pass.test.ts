@@ -11,8 +11,6 @@ beforeAll(async () => {
     RAZORPAY_KEY_ID: 'rzp_test_x',
     RAZORPAY_KEY_SECRET: 'shh',
     PASS_SIGNING_KEY: JSON.stringify(await crypto.subtle.exportKey('jwk', kp.privateKey)),
-    PASS_PRICE_PAISE: '4900',
-    PASS_DAYS: '30',
   };
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -46,16 +44,44 @@ describe('pass tokens', () => {
 });
 
 describe('pass API', () => {
-  it('config reports readiness and price', async () => {
+  it('config reports readiness and the plans for the visitor\'s region', async () => {
     const r = await handlePass('config', new Request('https://x/api/pass/config'), env);
-    expect(await r.json()).toMatchObject({ ready: true, pricePaise: 4900, days: 30, keyId: 'rzp_test_x' });
+    expect(await r.json()).toMatchObject({
+      ready: true, keyId: 'rzp_test_x', region: 'IN',
+      plans: [{ id: 'week', currency: 'INR', amount: 1000, days: 7 }, { id: 'month', currency: 'INR', amount: 4900, days: 30 }],
+    });
+    const intl = { ...env, PASS_INTERNATIONAL: 'true' };
+    const us = await handlePass('config', new Request('https://x/api/pass/config', { headers: { 'cf-ipcountry': 'US' } }), intl);
+    expect(await us.json()).toMatchObject({ region: 'INTL', plans: [{ id: 'week', currency: 'USD', amount: 100 }, { id: 'month', currency: 'USD', amount: 200 }] });
+    const inn = await handlePass('config', new Request('https://x/api/pass/config', { headers: { 'cf-ipcountry': 'IN' } }), intl);
+    expect((await inn.json()).region).toBe('IN');
+    // International off: everyone sees rupee plans.
+    const off = await handlePass('config', new Request('https://x/api/pass/config', { headers: { 'cf-ipcountry': 'US' } }), env);
+    expect((await off.json()).region).toBe('IN');
     const r2 = await handlePass('config', new Request('https://x/api/pass/config'), {});
     expect(await r2.json()).toMatchObject({ ready: false, keyId: null });
   });
 
-  it('creates an order', async () => {
+  it('creates an order for the chosen plan and refuses unknown plans', async () => {
     mockRazorpay({}, {});
     expect(await (await post('order', {})).json()).toMatchObject({ orderId: 'order_1', amount: 4900, keyId: 'rzp_test_x' });
+    const f = globalThis.fetch as unknown as ReturnType<typeof vi.fn>;
+    await post('order', { plan: 'week' });
+    const sent = JSON.parse(String((f.mock.calls.at(-1)![1] as RequestInit).body));
+    expect(sent).toMatchObject({ amount: 1000, currency: 'INR', notes: { plan: 'week', days: '7' } });
+    expect((await post('order', { plan: 'year' })).status).toBe(400);
+    await handlePass('order', new Request('https://x/api/pass/order', { method: 'POST', headers: { 'cf-ipcountry': 'DE' }, body: JSON.stringify({ plan: 'month' }) }), { ...env, PASS_INTERNATIONAL: 'true' });
+    expect(JSON.parse(String((f.mock.calls.at(-1)![1] as RequestInit).body))).toMatchObject({ amount: 200, currency: 'USD', notes: { region: 'INTL', days: '30' } });
+  });
+
+  it('verify accepts a USD payment for a USD order and rejects a currency mismatch', async () => {
+    const created = nowSec();
+    const usdOrder = { id: 'order_1', amount: 200, amount_paid: 200, currency: 'USD', notes: { product: 'paperbet-pro', days: '30' } };
+    mockRazorpay({ id: 'pay_US123456', order_id: 'order_1', status: 'captured', amount: 200, currency: 'USD', created_at: created }, usdOrder);
+    const ok = await post('restore', { paymentId: 'pay_US123456' });
+    expect(ok.status).toBe(200);
+    mockRazorpay({ id: 'pay_US123456', order_id: 'order_1', status: 'captured', amount: 200, currency: 'INR', created_at: created }, usdOrder);
+    expect((await post('restore', { paymentId: 'pay_US123456' })).status).toBe(400);
   });
 
   it('verify issues a 30-day token for a correctly signed, captured payment', async () => {

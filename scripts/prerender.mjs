@@ -194,8 +194,11 @@ fs.writeFileSync(
   const phone = (env.VITE_CONTACT_PHONE || '').trim();
   const address = (env.VITE_CONTACT_ADDRESS || '').trim();
   const operator = legalName ? `${esc(legalName)}, the operator of ${BRAND.name}` : `the ${BRAND.name} team`;
-  const price = Number(process.env.PASS_PRICE_PAISE || env.VITE_PASS_PRICE_PAISE || 4900) / 100;
-  const days = Number(process.env.PASS_DAYS || env.VITE_PASS_DAYS || 30);
+  const { plansFor, formatPrice, planLabel } = load('server/plans.ts');
+  const priceOf = (region, id) => { const p = plansFor(region).find((x) => x.id === id); return `${formatPrice(p.amount, p.currency)} for ${planLabel(p)}`; };
+  const inPrices = `${priceOf('IN', 'week')} or ${priceOf('IN', 'month')}`;
+  const usdPrices = `${priceOf('INTL', 'week')} or ${priceOf('INTL', 'month')}`;
+  const priceLine = `In India: ${inPrices}. Outside India: ${usdPrices}`;
   const proFree = env.VITE_PRO_FOR_EVERYONE !== 'false';
   const updated = new Date().toISOString().slice(0, 10);
   const sec = (h, ...ps) => `<h2>${h}</h2>${ps.map((x) => `<p>${x}</p>`).join('')}`;
@@ -227,17 +230,18 @@ ${sec('Responsible play', `${BRAND.name} is for adults (18+). If gambling with r
 ${sec('How the site is funded', `${BRAND.name} is free to use and is supported by ads from Google AdSense. ${proFree ? 'Pro features are currently free for everyone.' : `An optional <a href="/pricing">Pro pass</a> unlocks extra software features.`} See the <a href="/privacy">privacy policy</a> for how ads use cookies.`)}
 ${sec('Contact', `Questions, corrections or feedback: ${mail}. We read everything and fix mistakes in the guides quickly.`)}`],
 
-    ['pricing', 'Pricing', `${BRAND.name} pricing: the simulator is free. The optional Pro pass is ₹${price} for ${days} days, a one-time payment with no auto-renewal.`, `<h1>Pricing</h1>
+    ['pricing', 'Pricing', `${BRAND.name} pricing: the simulator is free. Optional Pro passes cost ${inPrices} in India, and ${usdPrices} elsewhere. One-time payments, no auto-renewal.`, `<h1>Pricing</h1>
 <p>${BRAND.name} is free to use. An optional Pro pass unlocks extra software features. It never adds paper balance or anything of monetary value.</p>
 ${freeNote}
 <div class="tw"><table><thead><tr><th></th><th>Free</th><th>Pro pass</th></tr></thead><tbody>
-<tr><td>Price</td><td>₹0</td><td>₹${price} for ${days} days, one-time${proFree ? ' (free during launch)' : ''}</td></tr>
+<tr><td>Price in India</td><td>₹0</td><td>${inPrices}${proFree ? ' (free during launch)' : ''}</td></tr>
+<tr><td>Price outside India</td><td>$0</td><td>${usdPrices}${proFree ? ' (free during launch)' : ''}</td></tr>
 <tr><td>All ${ALL_GAMES.length} games, manual and auto play</td><td>Yes</td><td>Yes</td></tr>
 <tr><td>Strategy rules</td><td>Bet size, resets and stops</td><td>Every action: win chance, multiplier, side switches, profit triggers</td></tr>
 <tr><td>Backtests</td><td>Up to 10 seeds, 100,000 rounds</td><td>Up to 100 seeds, 1,000,000 rounds, run to bust</td></tr>
 <tr><td>Ads</td><td>Shown</td><td>Hidden</td></tr>
 </tbody></table></div>
-${sec('How payment works', `Payment is taken by Razorpay (UPI, cards, net banking and wallets). It is a single payment in Indian rupees, inclusive of any applicable taxes. It does not renew. After ${days} days the pass ends on its own and nothing more is charged.`)}
+${sec('How payment works', 'Payment is taken by Razorpay. In India you pay in rupees by UPI, card, net banking or wallet; outside India you pay in US dollars by card. Each pass is a single payment, inclusive of any applicable taxes. It does not renew: when the week or the 30 days are up, the pass ends on its own and nothing more is charged. Buying another pass while one is active adds its time.')}
 ${sec('Delivery', `The pass is a digital licence, activated in your browser right after payment. See the <a href="/shipping">delivery policy</a>.`)}
 ${sec('Refunds', `Not happy? Ask within 7 days for a full refund. See the <a href="/refunds">refund policy</a>.`)}`],
 
@@ -255,7 +259,7 @@ ${sec('Contact', `Questions about this policy: ${mail}.`)}`],
     ['terms', 'Terms of use', `Terms of use for ${BRAND.name}, the free paper-money betting strategy simulator.`, `<h1>Terms of use</h1><p>Last updated ${updated}.</p>
 ${sec('The service', `${BRAND.name} is a free betting-strategy simulator run by ${operator}. It uses paper money only. Paper balances have no monetary value and cannot be bought, sold, transferred, won or withdrawn. ${BRAND.name} is not a gambling service, does not accept wagers and offers no prizes.`)}
 ${sec('Eligibility', 'You must be 18 or older to use the site.')}
-${sec('Pro pass', `The Pro pass costs ₹${price} and unlocks software features (every strategy rule, larger backtests, no ads) for ${days} days from the date of payment. It is a one-time payment and does not renew automatically. It never adds paper balance or any other value.${proFree ? ' During launch, Pro features are free for everyone and no payment is taken.' : ''} Prices are listed on the <a href="/pricing">pricing page</a>.`)}
+${sec('Pro pass', `A Pro pass unlocks software features (every strategy rule, larger backtests, no ads) for 7 or 30 days from the date of payment. ${priceLine}. Each pass is a one-time payment and does not renew automatically. It never adds paper balance or any other value.${proFree ? ' During launch, Pro features are free for everyone and no payment is taken.' : ''} Prices are listed on the <a href="/pricing">pricing page</a>.`)}
 ${sec('No advice', 'Simulations are for education. Past or simulated results do not predict future outcomes, and no betting strategy overcomes the house edge. Nothing on the site is financial or gambling advice.')}
 ${sec('Acceptable use', 'Do not attempt to disrupt the service, abuse the payment system, or resell access.')}
 ${sec('Liability', `The service is provided as is. To the extent the law allows, ${BRAND.name} is not liable for indirect losses arising from its use.`)}
@@ -264,7 +268,7 @@ ${sec('Contact', `Questions: ${mail}.`)}`],
 
     ['refunds', 'Refund and cancellation policy', `Refund and cancellation policy for the ${BRAND.name} Pro pass.`, `<h1>Refund and cancellation policy</h1><p>Last updated ${updated}.</p>
 ${proFree ? '<p>Pro is currently free for everyone, so no payments are being taken. This policy applies once paid passes open.</p>' : ''}
-${sec('Cancellation', `The Pro pass is a one-time ${days}-day purchase with no auto-renewal, so there is nothing to cancel. It simply ends after ${days} days.`)}
+${sec('Cancellation', 'Each Pro pass is a one-time purchase of 7 or 30 days with no auto-renewal, so there is nothing to cancel. It simply ends when its time is up.')}
 ${sec('Refunds', `If Pro did not work for you, email ${mail} within 7 days of payment with your Razorpay payment id (starts with pay_) and we will refund the full amount to the original payment method. Approved refunds are processed within 5–7 working days.`)}
 ${sec('Failed or duplicate payments', 'If money was debited but Pro was not activated, or you were charged twice, contact us with the payment id and we will activate or refund it.')}`],
 

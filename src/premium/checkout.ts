@@ -1,13 +1,20 @@
 /** Razorpay checkout for the Pro pass. Talks to functions/api/pass/* (see server/pass.ts). */
 import { BRAND } from '../brand';
+import { plansFor, type PlanId, type Region } from '../../server/plans';
 
-export interface PassConfig { ready: boolean; keyId: string | null; pricePaise: number; days: number }
+export interface PassPlan { id: PlanId; currency: string; amount: number; days: number }
+export interface PassConfig { ready: boolean; keyId: string | null; region: Region; plans: PassPlan[] }
 
+const offline = (): PassConfig => ({ ready: false, keyId: null, region: 'IN', plans: plansFor('IN') });
 let cfg: Promise<PassConfig> | null = null;
 export function getPassConfig(): Promise<PassConfig> {
   cfg ||= fetch('/api/pass/config')
-    .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : { ready: false, keyId: null, pricePaise: 4900, days: 30 }))
-    .catch(() => ({ ready: false, keyId: null, pricePaise: 4900, days: 30 }));
+    .then(async (r) => {
+      if (!r.ok || !r.headers.get('content-type')?.includes('json')) return offline();
+      const c = (await r.json()) as Partial<PassConfig>;
+      return Array.isArray(c.plans) && c.plans.length ? (c as PassConfig) : offline();
+    })
+    .catch(offline);
   return cfg;
 }
 
@@ -31,12 +38,12 @@ const loadRazorpay = () =>
 interface RzpResponse { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }
 
 /** Opens Razorpay Checkout; resolves with a signed pass token, or null if the user closed it. */
-export async function buyPass(): Promise<string | null> {
+export async function buyPass(plan: PassPlan): Promise<string | null> {
   const [{ orderId, amount, currency, keyId }] = await Promise.all([
-    api<{ orderId: string; amount: number; currency: string; keyId: string }>('order', {}),
+    api<{ orderId: string; amount: number; currency: string; keyId: string }>('order', { plan: plan.id }),
     loadRazorpay(),
   ]);
-  const days = (await getPassConfig()).days;
+  const days = plan.days;
   const paid = await new Promise<RzpResponse | null>((resolve) => {
     const Rzp = (window as unknown as { Razorpay: new (o: unknown) => { open: () => void } }).Razorpay;
     new Rzp({
@@ -64,4 +71,4 @@ export async function restorePass(paymentId: string): Promise<string> {
   return (await api<{ token: string }>('restore', { paymentId })).token;
 }
 
-export const formatRupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+export { formatPrice, planLabel } from '../../server/plans';

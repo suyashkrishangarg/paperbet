@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Crown, PlayCircle, X } from 'lucide-react';
-import { buyPass, formatRupees, getPassConfig, restorePass, type PassConfig } from '../../premium/checkout';
+import { buyPass, formatPrice, getPassConfig, planLabel, restorePass, type PassConfig, type PassPlan } from '../../premium/checkout';
 import { rewardedMode, showGamRewarded } from '../../premium/rewarded';
 import { formatLeft, PRO_FOR_EVERYONE, REWARD_MINUTES, usePremium, useProStatus } from '../../premium/usePremium';
 import { FREE_LIMITS } from '../../premium/features';
@@ -19,6 +19,8 @@ export const PaywallModal: React.FC = () => {
   const paymentId = usePremium((s) => s.passPaymentId);
   const status = useProStatus();
   const [cfg, setCfg] = useState<PassConfig | null>(null);
+  const [planId, setPlanId] = useState<PassPlan['id']>('month');
+  const plan = cfg?.plans.find((p) => p.id === planId) ?? cfg?.plans[0];
   const [busy, setBusy] = useState<'' | 'ad' | 'buy' | 'restore'>('');
   const [msg, setMsg] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null);
   const [sim, setSim] = useState(0);
@@ -70,7 +72,8 @@ export const PaywallModal: React.FC = () => {
     setMsg(null);
     setBusy('buy');
     try {
-      const token = await buyPass();
+      if (!plan) return;
+      const token = await buyPass(plan);
       if (token && (await setPass(token))) setMsg({ tone: 'ok', text: 'Payment received. Pro is active and ads are off. Thank you!' });
       else if (token) setMsg({ tone: 'warn', text: 'Payment received but the pass could not be checked. Use "Restore" with your payment id.' });
     } catch (e) {
@@ -132,10 +135,19 @@ export const PaywallModal: React.FC = () => {
             </div>
             <div className="pw-option best">
               <div className="pw-opt-title"><Crown size={16} /> Pro pass</div>
-              <div className="pw-opt-price">{cfg ? formatRupees(cfg.pricePaise) : '…'} <span>/ {cfg?.days ?? 30} days</span></div>
-              <div className="hint">All Pro features, no ads. One-time payment, no auto-renewal. UPI, cards, wallets.</div>
-              <button type="button" className="primary-btn" disabled={!cfg?.ready || busy !== ''} onClick={buy}>
-                {busy === 'buy' ? 'Opening checkout…' : cfg && !cfg.ready ? 'Payments coming soon' : status.pass ? 'Buy another 30 days' : 'Get Pro'}
+              {cfg && cfg.plans.length > 1 && (
+                <div className="pw-plans" role="group" aria-label="Pass length">
+                  {cfg.plans.map((p) => (
+                    <button key={p.id} type="button" aria-pressed={p.id === plan?.id} onClick={() => setPlanId(p.id)}>
+                      {planLabel(p)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="pw-opt-price">{plan ? formatPrice(plan.amount, plan.currency) : '…'} <span>/ {plan ? planLabel(plan) : '30 days'}</span></div>
+              <div className="hint">All Pro features, no ads. One-time payment, no auto-renewal. {cfg?.region === 'INTL' ? 'Cards in US dollars.' : 'UPI, cards, wallets.'}</div>
+              <button type="button" className="primary-btn" disabled={!cfg?.ready || !plan || busy !== ''} onClick={buy}>
+                {busy === 'buy' ? 'Opening checkout…' : cfg && !cfg.ready ? 'Payments coming soon' : status.pass ? `Add ${plan ? planLabel(plan) : 'more time'}` : 'Get Pro'}
               </button>
             </div>
           </div>

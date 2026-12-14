@@ -8,15 +8,15 @@
  *
  * Secrets (Cloudflare Pages → Settings → Variables and secrets):
  *   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, PASS_SIGNING_KEY (private JWK from scripts/gen-pass-keys.mjs)
- * Optional: PASS_PRICE_PAISE (default 4900 = ₹49), PASS_DAYS (default 30)
+ * Optional: PASS_INTERNATIONAL=true charges visitors outside India in USD (turn on Razorpay international
+ *   payments first). Prices and lengths live in server/plans.ts.
  */
 
 export interface PassEnv {
   RAZORPAY_KEY_ID?: string;
   RAZORPAY_KEY_SECRET?: string;
   PASS_SIGNING_KEY?: string;
-  PASS_PRICE_PAISE?: string;
-  PASS_DAYS?: string;
+  PASS_INTERNATIONAL?: string;
 }
 
 export interface PassPayload {
@@ -27,11 +27,17 @@ export interface PassPayload {
   exp: number;
 }
 
+import { findPlan, plansFor, type Region } from './plans';
+
 const PRODUCT = 'paperbet-pro';
 const enc = new TextEncoder();
 
-export const passPrice = (env: PassEnv) => Math.max(100, Number(env.PASS_PRICE_PAISE) || 4900);
-export const passDays = (env: PassEnv) => Math.max(1, Number(env.PASS_DAYS) || 30);
+/** India pays in rupees. Other countries pay in dollars once international payments are on; until then, rupees. */
+export function regionFor(request: Request, env: PassEnv): Region {
+  if (env.PASS_INTERNATIONAL !== 'true') return 'IN';
+  const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? request.headers.get('cf-ipcountry') ?? '';
+  return !country || country.toUpperCase() === 'IN' ? 'IN' : 'INTL';
+}
 
 /* ── encoding ── */
 export const b64url = (bytes: Uint8Array) => {
@@ -114,8 +120,8 @@ async function issueFor(env: PassEnv, payment: RzpPayment): Promise<Response> {
   if (payment.status !== 'captured' && payment.status !== 'authorized') throw new HttpError(402, `Payment status is ${payment.status}.`);
   const order = await rzp<RzpOrder>(env, `/orders/${payment.order_id}`);
   if (order.notes?.product !== PRODUCT) throw new HttpError(400, 'Payment is not for a PaperBet Pro order.');
-  if (payment.amount < order.amount || payment.currency !== 'INR') throw new HttpError(400, 'Payment amount does not match.');
-  const days = Number(order.notes?.days) || passDays(env);
+  if (payment.amount < order.amount || payment.currency !== order.currency) throw new HttpError(400, 'Payment amount does not match.');
+  const days = Number(order.notes?.days) || 30;
   const iat = payment.created_at * 1000;
   const exp = iat + days * 86_400_000;
   if (exp <= Date.now()) throw new HttpError(410, 'This pass has expired.');
@@ -127,16 +133,21 @@ export async function handlePass(action: string, request: Request, env: PassEnv)
   try {
     if (action === 'config' && request.method === 'GET') {
       const ready = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.PASS_SIGNING_KEY);
-      return json({ ready, keyId: ready ? env.RAZORPAY_KEY_ID : null, pricePaise: passPrice(env), days: passDays(env) });
+      const region = regionFor(request, env);
+      const plans = plansFor(region).map(({ id, currency, amount, days }) => ({ id, currency, amount, days }));
+      return json({ ready, keyId: ready ? env.RAZORPAY_KEY_ID : null, region, plans });
     }
     if (request.method !== 'POST') throw new HttpError(405, 'Method not allowed');
     requireConfig(env);
     const body = (await request.json().catch(() => ({}))) as Record<string, string>;
 
     if (action === 'order') {
+      const region = regionFor(request, env);
+      const plan = findPlan(region, body.plan ?? 'month');
+      if (!plan) throw new HttpError(400, 'Unknown plan.');
       const order = await rzp<RzpOrder>(env, '/orders', {
         method: 'POST',
-        body: { amount: passPrice(env), currency: 'INR', receipt: `pro_${Date.now()}`, notes: { product: PRODUCT, days: String(passDays(env)) } },
+        body: { amount: plan.amount, currency: plan.currency, receipt: `pro_${Date.now()}`, notes: { product: PRODUCT, plan: plan.id, region, days: String(plan.days) } },
       });
       return json({ orderId: order.id, amount: order.amount, currency: order.currency, keyId: env.RAZORPAY_KEY_ID });
     }

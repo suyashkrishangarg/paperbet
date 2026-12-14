@@ -130,7 +130,8 @@ Everything else stays free. The gates are in `src/premium/features.ts`.
    - add `PASS_SIGNING_KEY` (the private key) as an **encrypted secret**
    - add `VITE_PASS_PUBLIC_KEY` (the public key) as a normal variable
 3. Add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` as encrypted secrets. Test with `rzp_test_` keys first, then switch to live keys.
-4. Optional: `PASS_PRICE_PAISE` (default 4900) and `PASS_DAYS` (default 30).
+4. Plans live in `server/plans.ts`: India ₹10/week and ₹49/30 days; elsewhere $1/week and $2/30 days.
+   USD plans are used only with `PASS_INTERNATIONAL=true`, after Razorpay switches on international payments.
 5. Redeploy. The backend is `functions/api/pass/[action].ts` (Cloudflare Pages Functions, free tier) and needs no database:
    - Razorpay's signature is checked on the server.
    - The server returns a pass token signed with your private key.
