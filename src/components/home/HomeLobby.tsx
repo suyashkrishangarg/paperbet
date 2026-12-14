@@ -6,14 +6,11 @@ import {
   Clock,
   Crown,
   Gift,
-  KeyRound,
   Play,
   Plus,
   ShieldCheck,
   Star,
-  TrendingUp,
   UserCheck,
-  Zap,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { getCurrencyMeta } from '../../engine/currencies';
@@ -116,13 +113,13 @@ export const HomeLobby: React.FC = () => {
           </h1>
 
           <p className="hero-sub">
-            Play 18 casino originals with paper money, run your dice and crash strategies on autopilot, and backtest
-            them over a million bets before you ever trust them with real money.
+            18 casino games with free paper money. Run strategies on autopilot, then backtest them over a million
+            bets with the same provably fair maths.
           </p>
 
           <div className="hero-actions">
             <button type="button" className="primary-btn hero-cta-play" onClick={() => launchGame(recentGames[0] ?? 'dice')}>
-              <Play size={16} fill="currentColor" /> {recentGames[0] ? 'Continue playing' : 'Play Dice'}
+              <Play size={16} fill="currentColor" /> {recentGames[0] ? `Resume ${ALL_GAMES.find((g) => g.id === recentGames[0])?.name ?? 'playing'}` : 'Play Dice'}
             </button>
             <button type="button" className="sec-btn hero-cta" onClick={() => openBacktestModal(true)}>
               <Activity size={15} /> Backtest a strategy
@@ -132,11 +129,29 @@ export const HomeLobby: React.FC = () => {
             Or build a strategy from scratch <ArrowRight size={14} />
           </button>
 
-          <ul className="hero-points">
-            <li><Zap size={13} /> Same RNG maths as the real games</li>
-            <li><KeyRound size={13} /> Verify any server/client seed</li>
-            <li><TrendingUp size={13} /> Risk-of-ruin &amp; drawdown stats</li>
-          </ul>
+          {recentGames.length > 1 && (
+            <div className="hero-recent">
+              <span>Recent</span>
+              {recentGames.slice(1, 5).map((id) => {
+                const g = ALL_GAMES.find((x) => x.id === id);
+                if (!g) return null;
+                return (
+                  <a
+                    key={id}
+                    href={`/${slugOf(id)}`}
+                    className="hero-recent-chip"
+                    onClick={(e) => {
+                      if (!plainClick(e)) return;
+                      e.preventDefault();
+                      launchGame(id);
+                    }}
+                  >
+                    {g.name}
+                  </a>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <aside className="hero-wallet-card">

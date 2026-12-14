@@ -101,7 +101,8 @@ export const LiveStatsPanel: React.FC<LiveStatsPanelProps> = ({ betsPerSec = nul
           <button
             type="button"
             className={`ls-icon-btn ${ls.floating ? 'active' : ''}`}
-            title="Float / Dock Window"
+            title={ls.floating ? 'Dock live stats' : 'Float live stats'}
+            aria-label={ls.floating ? 'Dock live stats' : 'Float live stats'}
             onClick={() => {
               if (ls.floating) setFloatPos(null);
               setLiveStatsUI({ floating: !ls.floating });
@@ -109,82 +110,56 @@ export const LiveStatsPanel: React.FC<LiveStatsPanelProps> = ({ betsPerSec = nul
           >
             <Pin size={13} />
           </button>
-          <button type="button" className="ls-icon-btn" title="Reset live stats" onClick={resetLiveStats}>
+          <button type="button" className="ls-icon-btn" title="Reset live stats" aria-label="Reset live stats" onClick={resetLiveStats}>
             <RotateCcw size={13} />
           </button>
-          <button type="button" className="ls-icon-btn" title="Hide live stats" onClick={() => setLiveStatsUI({ open: false })}>
+          <button type="button" className="ls-icon-btn" title="Hide live stats" aria-label="Hide live stats" onClick={() => setLiveStatsUI({ open: false })}>
             <X size={13} />
           </button>
         </div>
       </div>
 
       <div className="ls-body">
-        <div className="ls-metrics">
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Profit (ROI)</span>
-            <span className={`ls-metric-val ${profit > 0 ? 'pos' : profit < 0 ? 'neg' : ''}`}>
-              {profit > 0 ? '+' : ''}
-              {formatINR(profit, sym)}
-              {wagered > 0 ? ` (${roi > 0 ? '+' : ''}${roi.toFixed(2)}%)` : ''}
-            </span>
+        <div className="ls-summary">
+          <div className="ls-head-grid">
+            <div className="ls-head">
+              <span>Profit</span>
+              <b className={profit > 0 ? 'pos' : profit < 0 ? 'neg' : ''}>
+                {profit > 0 ? '+' : ''}
+                {formatINR(profit, sym)}
+              </b>
+              <small>{wagered > 0 ? `${roi > 0 ? '+' : ''}${roi.toFixed(2)}% ROI` : 'No bets yet'}</small>
+            </div>
+            <div className="ls-head">
+              <span>Wagered</span>
+              <b>{formatINR(wagered, sym)}</b>
+              <small>{bets.toLocaleString('en-IN')} bets</small>
+            </div>
+            <div className="ls-head">
+              <span>Win rate</span>
+              <b>{bets > 0 ? `${((wins / bets) * 100).toFixed(2)}%` : '0%'}</b>
+              <small>
+                <span className="pos">{wins.toLocaleString('en-IN')} won</span> · <span className="neg">{losses.toLocaleString('en-IN')} lost</span>
+              </small>
+            </div>
+            <div className="ls-head">
+              <span>Streak now</span>
+              <b className={curW > 0 ? 'pos' : curL > 0 ? 'neg' : ''}>
+                {curW > 0 ? `${curW} win${curW === 1 ? '' : 's'}` : curL > 0 ? `${curL} loss${curL === 1 ? '' : 'es'}` : '—'}
+              </b>
+              <small>Best {maxW} · worst {maxL}</small>
+            </div>
           </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Wagered</span>
-            <span className="ls-metric-val">{formatINR(wagered, sym)}</span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Total bets</span>
-            <span className="ls-metric-val">{bets.toLocaleString('en-IN')}</span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Wins / Losses</span>
-            <span className="ls-metric-val">
-              <span className="pos">{wins.toLocaleString('en-IN')}</span> /{' '}
-              <span className="neg">{losses.toLocaleString('en-IN')}</span>
-            </span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Win rate</span>
-            <span className="ls-metric-val">{bets > 0 ? `${((wins / bets) * 100).toFixed(2)}%` : '0.0%'}</span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Current streak</span>
-            <span className={`ls-metric-val ${curW > 0 ? 'pos' : curL > 0 ? 'neg' : ''}`}>
-              {curW > 0 ? `${curW} Win${curW === 1 ? '' : 's'}` : curL > 0 ? `${curL} Loss${curL === 1 ? '' : 'es'}` : '—'}
-            </span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Highest win streak</span>
-            <span className="ls-metric-val pos">{maxW} Win{maxW === 1 ? '' : 's'}</span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Highest loss streak</span>
-            <span className="ls-metric-val neg">{maxL} Loss{maxL === 1 ? '' : 'es'}</span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Highest bet</span>
-            <span className="ls-metric-val">{formatINR(highBet, sym)}</span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Best / Worst Bet</span>
-            <span className="ls-metric-val">
-              <span className="pos">+{formatINR(bigWin, sym)}</span> /{' '}
-              <span className="neg">-{formatINR(bigLoss, sym)}</span>
-            </span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">Peak / Drawdown</span>
-            <span className="ls-metric-val">
-              +{formatINR(peak, sym)} / -{formatINR(dd, sym)}
-            </span>
-          </div>
-          <div className="ls-metric-card">
-            <span className="ls-metric-label">High Mult / Vaulted</span>
-            <span className="ls-metric-val blue">
-              {highMult > 0 ? `${highMult.toFixed(2)}×` : '0×'} · {formatINR(vaulted, sym)}
-              {reloads ? ` (${reloads}R)` : ''}
-            </span>
-          </div>
+          <dl className="ls-list">
+            <div><dt>Highest bet</dt><dd>{formatINR(highBet, sym)}</dd></div>
+            <div><dt>Highest multiplier</dt><dd>{highMult > 0 ? `${highMult.toFixed(2)}×` : '—'}</dd></div>
+            <div><dt>Biggest win</dt><dd className="pos">+{formatINR(bigWin, sym)}</dd></div>
+            <div><dt>Biggest loss</dt><dd className="neg">-{formatINR(bigLoss, sym)}</dd></div>
+            <div><dt>Peak profit</dt><dd>+{formatINR(peak, sym)}</dd></div>
+            <div><dt>Max drawdown</dt><dd>-{formatINR(dd, sym)}</dd></div>
+            <div><dt>Vaulted</dt><dd>{formatINR(vaulted, sym)}</dd></div>
+            <div><dt>Reloads</dt><dd>{reloads || 0}</dd></div>
+          </dl>
         </div>
 
         <div className="ls-chart-wrap">

@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { formatINR } from '../../engine/math';
+import { ALL_GAMES } from '../../engine/games';
+
+const gameName = (id: string) => ALL_GAMES.find((g) => g.id === id)?.name ?? id;
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 
 type LogFilter = 'all' | 'wins' | 'losses' | 'events';
@@ -48,7 +51,7 @@ export const BetLogTable: React.FC = () => {
       <div className="log-header">
         <div className="log-header-left">
           <h3>
-            Bet Log &amp; Execution ({filtered.length}
+            Bet log ({filtered.length}
             {filtered.length !== betLog.length ? `/${betLog.length}` : ''})
           </h3>
           <div className="log-filter-pills">
@@ -59,7 +62,7 @@ export const BetLogTable: React.FC = () => {
                 className={`log-filter-pill ${filter === f ? 'active' : ''}`}
                 onClick={() => setFilter(f)}
               >
-                {f === 'all' ? 'All' : f === 'wins' ? 'Wins' : f === 'losses' ? 'Losses' : 'Vault & Stops'}
+                {f === 'all' ? 'All' : f === 'wins' ? 'Wins' : f === 'losses' ? 'Losses' : 'Vault & stops'}
               </button>
             ))}
           </div>
@@ -72,7 +75,7 @@ export const BetLogTable: React.FC = () => {
               checked={settings.logStopEvents}
               onChange={(e) => updateSettings({ logStopEvents: e.target.checked })}
             />
-            <span>Stop &amp; Reload Events</span>
+            <span>Show stops &amp; reloads</span>
           </label>
           <button type="button" className="sec-btn sm" onClick={exportCsv}>
             Export CSV
@@ -96,7 +99,7 @@ export const BetLogTable: React.FC = () => {
               <th>Result</th>
               <th>Payout ({sym})</th>
               <th>Net profit ({sym})</th>
-              <th>Rule / Vault / Stop</th>
+              <th>Rule</th>
               <th>Fairness</th>
             </tr>
           </thead>
@@ -112,13 +115,13 @@ export const BetLogTable: React.FC = () => {
                 if (entry.isStopEvent) {
                   return (
                     <tr key={entry.id} className="stop-row">
-                      <td>{entry.gameId.toUpperCase()}</td>
+                      <td>{gameName(entry.gameId)}</td>
                       <td>{entry.nonce} (Next)</td>
                       <td>—</td>
                       <td>{entry.targetLabel}</td>
                       <td>{entry.bet > 0 ? formatINR(entry.bet, sym) : '—'}</td>
                       <td>{entry.multiplier.toFixed(4)}×</td>
-                      <td className="stop-txt">STOPPED</td>
+                      <td className="stop-txt">Stopped</td>
                       <td>—</td>
                       <td>—</td>
                       <td className="stop-txt">{entry.note}</td>
@@ -129,13 +132,13 @@ export const BetLogTable: React.FC = () => {
                 if (entry.isReloadEvent) {
                   return (
                     <tr key={entry.id} className="reload-row">
-                      <td>{entry.gameId.toUpperCase()}</td>
+                      <td>{gameName(entry.gameId)}</td>
                       <td>{entry.nonce} (Reload)</td>
                       <td>—</td>
                       <td>{entry.targetLabel}</td>
                       <td>{formatINR(entry.bet, sym)}</td>
                       <td>{entry.multiplier.toFixed(4)}×</td>
-                      <td className="reload-txt">RELOAD</td>
+                      <td className="reload-txt">Reload</td>
                       <td>+{formatINR(entry.payout, sym)}</td>
                       <td>—</td>
                       <td className="reload-txt">{entry.note}</td>
@@ -146,7 +149,7 @@ export const BetLogTable: React.FC = () => {
                 const hasVault = (entry.vaultedAmt ?? 0) > 0;
                 return (
                   <tr key={entry.id} className={hasVault ? 'vault-row' : undefined}>
-                    <td>{entry.gameId.toUpperCase()}</td>
+                    <td>{gameName(entry.gameId)}</td>
                     <td>{entry.nonce}</td>
                     <td>
                       <b>{entry.outcome}</b>
@@ -154,7 +157,7 @@ export const BetLogTable: React.FC = () => {
                     <td>{entry.targetLabel}</td>
                     <td>{formatINR(entry.bet, sym)}</td>
                     <td>{entry.multiplier.toFixed(4)}×</td>
-                    <td className={entry.won ? 'win-txt' : 'loss-txt'}>{entry.won ? 'WIN' : 'LOSS'}</td>
+                    <td className={entry.won ? 'win-txt' : 'loss-txt'}>{entry.won ? 'Win' : 'Loss'}</td>
                     <td>{formatINR(entry.payout, sym)}</td>
                     <td className={entry.netProfit >= 0 ? 'win-txt' : 'loss-txt'}>
                       {entry.netProfit > 0 ? '+' : ''}
