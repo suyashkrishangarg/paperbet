@@ -1,0 +1,505 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Fixed-seed snapshots (maths lock) > baccarat 1`] = `
+"1	1.95	W	Banker 7-8
+8	0	L	Player 3-1
+15	0	L	Player 7-3
+22	1.95	W	Banker 4-5
+29	0	L	Player 2-0
+36	1.95	W	Banker 2-6
+43	1	W	Tie 7-7
+50	0	L	Player 8-6
+57	0	L	Player 9-1
+64	1.95	W	Banker 5-8
+71	1.95	W	Banker 2-8
+78	1.95	W	Banker 3-7
+85	1.95	W	Banker 1-4
+92	0	L	Player 7-2
+99	0	L	Player 9-0
+106	0	L	Player 8-7
+113	1.95	W	Banker 1-5
+120	1	W	Tie 7-7
+127	0	L	Player 9-5
+134	0	L	Player 9-5
+141	1	W	Tie 7-7
+148	1.95	W	Banker 1-8
+155	1.95	W	Banker 2-8
+162	1.95	W	Banker 1-4
+169	0	L	Player 9-2"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > blackjack 1`] = `
+"1	2	W	Win
+8	0	L	Loss
+15	2	W	Win
+22	0	L	Loss
+29	0	L	Loss
+36	2	W	Win
+43	0	L	Loss
+50	0	L	Loss
+57	0	L	Loss
+64	0	L	Loss
+71	0	L	Loss
+78	2	W	Win
+85	0	L	Loss (dbl)
+92	0	L	Loss
+99	0	L	Loss
+106	0	L	Loss (dbl)
+113	1	W	Push
+120	0	L	Loss (dbl)
+127	2	W	Win
+134	0	L	Loss
+141	0	L	Loss
+148	2.5	W	Blackjack
+155	2	W	Win
+162	2	W	Win
+169	2	W	Win"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > cases 1`] = `
+"1	0.49	L	Uncommon 0.49×
+8	0.16	L	Common 0.16×
+15	0.16	L	Common 0.16×
+22	0.16	L	Common 0.16×
+29	0.16	L	Common 0.16×
+36	0.49	L	Uncommon 0.49×
+43	0.16	L	Common 0.16×
+50	0.16	L	Common 0.16×
+57	0.16	L	Common 0.16×
+64	0.16	L	Common 0.16×
+71	1.22	W	Rare 1.22×
+78	0.16	L	Common 0.16×
+85	0.16	L	Common 0.16×
+92	0.16	L	Common 0.16×
+99	0.49	L	Uncommon 0.49×
+106	1.22	W	Rare 1.22×
+113	1.22	W	Rare 1.22×
+120	0.16	L	Common 0.16×
+127	0.49	L	Uncommon 0.49×
+134	0.16	L	Common 0.16×
+141	1.22	W	Rare 1.22×
+148	0.16	L	Common 0.16×
+155	0.16	L	Common 0.16×
+162	3.26	W	Epic 3.26×
+169	0.49	L	Uncommon 0.49×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > crash 1`] = `
+"1	0	L	1.30×
+8	0	L	1.16×
+15	0	L	1.48×
+22	2	W	3.12×
+29	0	L	1.41×
+36	0	L	1.83×
+43	2	W	2.10×
+50	0	L	1.88×
+57	0	L	1.33×
+64	0	L	1.73×
+71	2	W	4.52×
+78	2	W	23.90×
+85	0	L	1.78×
+92	0	L	1.88×
+99	0	L	1.48×
+106	0	L	1.41×
+113	0	L	1.50×
+120	0	L	1.12×
+127	2	W	37.15×
+134	2	W	3.35×
+141	2	W	3.38×
+148	2	W	4.60×
+155	2	W	6.86×
+162	2	W	2.18×
+169	2	W	2.83×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > diamonds 1`] = `
+"1	0.1	L	One Pair 0.1×
+8	0	L	No Match 0×
+15	0.1	L	One Pair 0.1×
+22	0.1	L	One Pair 0.1×
+29	0.1	L	One Pair 0.1×
+36	0.1	L	One Pair 0.1×
+43	0.1	L	One Pair 0.1×
+50	2	W	Two Pair 2×
+57	0.1	L	One Pair 0.1×
+64	0.1	L	One Pair 0.1×
+71	0.1	L	One Pair 0.1×
+78	0	L	No Match 0×
+85	0.1	L	One Pair 0.1×
+92	2	W	Two Pair 2×
+99	0	L	No Match 0×
+106	0.1	L	One Pair 0.1×
+113	0.1	L	One Pair 0.1×
+120	0.1	L	One Pair 0.1×
+127	2	W	Two Pair 2×
+134	0.1	L	One Pair 0.1×
+141	0.1	L	One Pair 0.1×
+148	0.1	L	One Pair 0.1×
+155	0.1	L	One Pair 0.1×
+162	2	W	Two Pair 2×
+169	0.1	L	One Pair 0.1×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > dice 1`] = `
+"1	0	L	48.72
+8	0	L	31.61
+15	0	L	23.15
+22	0	L	32.30
+29	0	L	37.70
+36	2	W	63.36
+43	0	L	24.55
+50	0	L	4.74
+57	0	L	26.39
+64	0	L	6.06
+71	2	W	78.41
+78	0	L	26.65
+85	0	L	38.15
+92	0	L	9.07
+99	2	W	57.17
+106	2	W	87.37
+113	2	W	74.72
+120	0	L	35.36
+127	0	L	50.25
+134	0	L	3.60
+141	2	W	85.25
+148	0	L	26.81
+155	0	L	14.51
+162	2	W	97.37
+169	2	W	65.53"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > dragonTower 1`] = `
+"1	2.32	W	Lvl 3 2.32×
+8	0	L	Fell @ 1
+15	2.32	W	Lvl 3 2.32×
+22	2.32	W	Lvl 3 2.32×
+29	0	L	Fell @ 3
+36	2.32	W	Lvl 3 2.32×
+43	2.32	W	Lvl 3 2.32×
+50	0	L	Fell @ 3
+57	2.32	W	Lvl 3 2.32×
+64	2.32	W	Lvl 3 2.32×
+71	0	L	Fell @ 1
+78	2.32	W	Lvl 3 2.32×
+85	2.32	W	Lvl 3 2.32×
+92	2.32	W	Lvl 3 2.32×
+99	0	L	Fell @ 2
+106	0	L	Fell @ 1
+113	0	L	Fell @ 1
+120	0	L	Fell @ 1
+127	0	L	Fell @ 1
+134	0	L	Fell @ 3
+141	2.32	W	Lvl 3 2.32×
+148	0	L	Fell @ 1
+155	0	L	Fell @ 2
+162	0	L	Fell @ 2
+169	0	L	Fell @ 3"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > flip 1`] = `
+"1	1.96	W	1× heads 1.96×
+8	1.96	W	1× heads 1.96×
+15	1.96	W	1× heads 1.96×
+22	1.96	W	1× heads 1.96×
+29	1.96	W	1× heads 1.96×
+36	0	L	0 streak
+43	1.96	W	1× heads 1.96×
+50	1.96	W	1× heads 1.96×
+57	1.96	W	1× heads 1.96×
+64	1.96	W	1× heads 1.96×
+71	0	L	0 streak
+78	1.96	W	1× heads 1.96×
+85	1.96	W	1× heads 1.96×
+92	1.96	W	1× heads 1.96×
+99	0	L	0 streak
+106	0	L	0 streak
+113	0	L	0 streak
+120	1.96	W	1× heads 1.96×
+127	0	L	0 streak
+134	1.96	W	1× heads 1.96×
+141	0	L	0 streak
+148	1.96	W	1× heads 1.96×
+155	1.96	W	1× heads 1.96×
+162	0	L	0 streak
+169	0	L	0 streak"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > hilo 1`] = `
+"1	2.1653	W	2.17×
+8	2.1169	W	2.12×
+15	0	L	Lost @ 4
+22	0	L	Lost @ 4
+29	0	L	Lost @ 1
+36	2.1512	W	2.15×
+43	0	L	Lost @ 3
+50	3.1492	W	3.15×
+57	0	L	Lost @ 3
+64	0	L	Lost @ 1
+71	0	L	Lost @ 4
+78	0	L	Lost @ 3
+85	2.6292	W	2.63×
+92	0	L	Lost @ 5
+99	2.0705	W	2.07×
+106	2.6292	W	2.63×
+113	0	L	Lost @ 6
+120	0	L	Lost @ 1
+127	2.1149	W	2.11×
+134	0	L	Lost @ 2
+141	2.0187	W	2.02×
+148	3.1723	W	3.17×
+155	0	L	Lost @ 1
+162	2.5544	W	2.55×
+169	0	L	Lost @ 4"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > keno 1`] = `
+"1	1.4	W	3 hits · 1.4×
+8	1.4	W	3 hits · 1.4×
+15	1.4	W	3 hits · 1.4×
+22	0	L	2 hits · 0×
+29	0	L	2 hits · 0×
+36	0	L	2 hits · 0×
+43	0	L	2 hits · 0×
+50	0	L	1 hits · 0×
+57	0	L	1 hits · 0×
+64	0	L	2 hits · 0×
+71	1.4	W	3 hits · 1.4×
+78	1.4	W	3 hits · 1.4×
+85	1.4	W	3 hits · 1.4×
+92	0	L	2 hits · 0×
+99	2.25	W	4 hits · 2.25×
+106	1.4	W	3 hits · 1.4×
+113	1.4	W	3 hits · 1.4×
+120	0	L	2 hits · 0×
+127	1.4	W	3 hits · 1.4×
+134	1.4	W	3 hits · 1.4×
+141	0	L	2 hits · 0×
+148	1.4	W	3 hits · 1.4×
+155	1.4	W	3 hits · 1.4×
+162	0	L	2 hits · 0×
+169	2.25	W	4 hits · 2.25×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > limbo 1`] = `
+"1	2	W	2.03×
+8	2	W	3.13×
+15	2	W	4.27×
+22	2	W	3.06×
+29	2	W	2.62×
+36	0	L	1.56×
+43	2	W	4.03×
+50	2	W	20.84×
+57	2	W	3.75×
+64	2	W	16.31×
+71	0	L	1.26×
+78	2	W	3.71×
+85	2	W	2.59×
+92	2	W	10.91×
+99	0	L	1.73×
+106	0	L	1.13×
+113	0	L	1.32×
+120	2	W	2.79×
+127	0	L	1.97×
+134	2	W	27.46×
+141	0	L	1.16×
+148	2	W	3.69×
+155	2	W	6.82×
+162	0	L	1.01×
+169	0	L	1.51×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > mines 1`] = `
+"1	0	L	Mine
+8	0	L	Mine
+15	1.48	W	3 gems 1.48×
+22	0	L	Mine
+29	1.48	W	3 gems 1.48×
+36	0	L	Mine
+43	0	L	Mine
+50	1.48	W	3 gems 1.48×
+57	0	L	Mine
+64	0	L	Mine
+71	1.48	W	3 gems 1.48×
+78	0	L	Mine
+85	1.48	W	3 gems 1.48×
+92	1.48	W	3 gems 1.48×
+99	0	L	Mine
+106	1.48	W	3 gems 1.48×
+113	1.48	W	3 gems 1.48×
+120	0	L	Mine
+127	1.48	W	3 gems 1.48×
+134	1.48	W	3 gems 1.48×
+141	1.48	W	3 gems 1.48×
+148	0	L	Mine
+155	0	L	Mine
+162	1.48	W	3 gems 1.48×
+169	1.48	W	3 gems 1.48×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > plinko 1`] = `
+"1	1	W	1×
+8	1	W	1×
+15	0.3	L	0.3×
+22	0.3	L	0.3×
+29	0.5	L	0.5×
+36	1	W	1×
+43	0.5	L	0.5×
+50	0.3	L	0.3×
+57	1	W	1×
+64	1	W	1×
+71	1.5	W	1.5×
+78	0.5	L	0.5×
+85	1	W	1×
+92	0.5	L	0.5×
+99	1	W	1×
+106	3	W	3×
+113	1	W	1×
+120	0.3	L	0.3×
+127	0.3	L	0.3×
+134	0.3	L	0.3×
+141	1	W	1×
+148	1	W	1×
+155	1.5	W	1.5×
+162	0.5	L	0.5×
+169	0.3	L	0.3×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > pump 1`] = `
+"1	1.23	W	5 pumps 1.23×
+8	1.23	W	5 pumps 1.23×
+15	1.23	W	5 pumps 1.23×
+22	1.23	W	5 pumps 1.23×
+29	1.23	W	5 pumps 1.23×
+36	1.23	W	5 pumps 1.23×
+43	1.23	W	5 pumps 1.23×
+50	0	L	Pop @ 2
+57	1.23	W	5 pumps 1.23×
+64	0	L	Pop @ 2
+71	1.23	W	5 pumps 1.23×
+78	1.23	W	5 pumps 1.23×
+85	1.23	W	5 pumps 1.23×
+92	0	L	Pop @ 3
+99	1.23	W	5 pumps 1.23×
+106	1.23	W	5 pumps 1.23×
+113	1.23	W	5 pumps 1.23×
+120	1.23	W	5 pumps 1.23×
+127	1.23	W	5 pumps 1.23×
+134	0	L	Pop @ 1
+141	1.23	W	5 pumps 1.23×
+148	1.23	W	5 pumps 1.23×
+155	0	L	Pop @ 4
+162	1.23	W	5 pumps 1.23×
+169	1.23	W	5 pumps 1.23×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > roulette 1`] = `
+"1	2	W	18 red
+8	0	L	11 black
+15	0	L	8 black
+22	0	L	11 black
+29	0	L	13 black
+36	2	W	23 red
+43	2	W	9 red
+50	2	W	1 red
+57	2	W	9 red
+64	0	L	2 black
+71	0	L	29 black
+78	2	W	9 red
+85	2	W	14 red
+92	2	W	3 red
+99	2	W	21 red
+106	2	W	32 red
+113	2	W	27 red
+120	0	L	13 black
+127	2	W	18 red
+134	2	W	1 red
+141	0	L	31 black
+148	2	W	9 red
+155	2	W	5 red
+162	2	W	36 red
+169	0	L	24 black"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > slide 1`] = `
+"1	2	W	2.03×
+8	2	W	3.13×
+15	2	W	4.27×
+22	2	W	3.06×
+29	2	W	2.62×
+36	0	L	1.56×
+43	2	W	4.03×
+50	2	W	20.84×
+57	2	W	3.75×
+64	2	W	16.31×
+71	0	L	1.26×
+78	2	W	3.71×
+85	2	W	2.59×
+92	2	W	10.91×
+99	0	L	1.73×
+106	0	L	1.13×
+113	0	L	1.32×
+120	2	W	2.79×
+127	0	L	1.97×
+134	2	W	27.46×
+141	0	L	1.16×
+148	2	W	3.69×
+155	2	W	6.82×
+162	0	L	1.01×
+169	0	L	1.51×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > videoPoker 1`] = `
+"1	0	L	Nothing 0×
+8	0	L	Nothing 0×
+15	1	W	Jacks or Better 1×
+22	2	W	Two Pair 2×
+29	2	W	Two Pair 2×
+36	0	L	Nothing 0×
+43	1	W	Jacks or Better 1×
+50	0	L	Nothing 0×
+57	0	L	Nothing 0×
+64	1	W	Jacks or Better 1×
+71	0	L	Nothing 0×
+78	0	L	Nothing 0×
+85	0	L	Nothing 0×
+92	6	W	Flush 6×
+99	3	W	Three of a Kind 3×
+106	0	L	Nothing 0×
+113	3	W	Three of a Kind 3×
+120	9	W	Full House 9×
+127	0	L	Nothing 0×
+134	0	L	Nothing 0×
+141	0	L	Nothing 0×
+148	1	W	Jacks or Better 1×
+155	0	L	Nothing 0×
+162	1	W	Jacks or Better 1×
+169	2	W	Two Pair 2×"
+`;
+
+exports[`Fixed-seed snapshots (maths lock) > wheel 1`] = `
+"1	0	L	0×
+8	3	W	3×
+15	0	L	0×
+22	3	W	3×
+29	1.9	W	1.9×
+36	3	W	3×
+43	1.5	W	1.5×
+50	1.9	W	1.9×
+57	1.5	W	1.5×
+64	1.9	W	1.9×
+71	1.5	W	1.5×
+78	1.5	W	1.5×
+85	1.9	W	1.9×
+92	0	L	0×
+99	1.5	W	1.5×
+106	0	L	0×
+113	0	L	0×
+120	0	L	0×
+127	2	W	2×
+134	1.9	W	1.9×
+141	2	W	2×
+148	0	L	0×
+155	0	L	0×
+162	3	W	3×
+169	3	W	3×"
+`;

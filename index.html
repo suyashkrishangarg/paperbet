@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PaperBet – Free Betting Strategy Simulator &amp; Backtester (Paper Money)</title>
+    <meta name="description" content="Free betting strategy simulator with paper money. Play 18 provably fair casino originals, backtest dice and crash strategies over millions of bets, and verify seeds, with no real money and no deposit." />
+    <meta name="theme-color" content="#0c0d11" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!--canonical-->
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PaperBet" />
+    <meta property="og:title" content="PaperBet – Free Betting Strategy Simulator &amp; Backtester (Paper Money)" />
+    <meta property="og:description" content="Free betting strategy simulator with paper money. Play 18 provably fair casino originals, backtest dice and crash strategies over millions of bets, and verify seeds, with no real money and no deposit." />
+    <meta name="twitter:card" content="summary" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "PaperBet",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any (web browser)",
+        "description": "Free paper-money betting strategy simulator and backtester for dice, limbo, crash, mines, plinko and 13 more provably fair casino originals.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "Is PaperBet real-money gambling?", "acceptedAnswer": { "@type": "Answer", "text": "No. PaperBet is a free betting simulator. Every balance is paper money that cannot be bought, won or withdrawn. It is built for learning how betting strategies behave, not for gambling." } },
+          { "@type": "Question", "name": "How do I test a betting strategy?", "acceptedAnswer": { "@type": "Answer", "text": "Open Dice, switch to Strategy mode and pick a preset such as Martingale or Paroli, or build your own rules. Then open the Backtest Lab to run it across up to 100 seeds and a million bets and see the bust rate, drawdown and ROI." } },
+          { "@type": "Question", "name": "Is the maths the same as real crypto casino originals?", "acceptedAnswer": { "@type": "Answer", "text": "Results use the standard provably fair method (HMAC-SHA256 of server seed, client seed and nonce) used by popular crypto casinos such as Stake, so you can paste in revealed seeds and check outcomes yourself." } },
+          { "@type": "Question", "name": "Can any betting strategy beat the house edge?", "acceptedAnswer": { "@type": "Answer", "text": "No. Every game here has a house edge between 0.5% and 3%, and no bet-sizing system changes the expected value. Simulating a strategy over millions of bets is the fastest way to see where it goes bust." } },
+          { "@type": "Question", "name": "Which games can I simulate?", "acceptedAnswer": { "@type": "Answer", "text": "Dice, Limbo, Mines, Plinko, Crash, Keno, Wheel, Slide, Hilo, Blackjack, Roulette, Baccarat, Video Poker, Diamonds, Dragon Tower, Flip, Pump and Cases." } }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <h1>PaperBet – free betting strategy simulator</h1>
+      <p>Test betting strategies with paper money: Martingale, Paroli and custom dice strategies, backtested over millions of provably fair bets. JavaScript is required to play.</p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

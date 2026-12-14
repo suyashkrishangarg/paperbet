@@ -1,0 +1,13 @@
+{
+  "name": "PaperBet – Betting Strategy Simulator",
+  "short_name": "PaperBet",
+  "description": "Test betting strategies with paper money on 18 provably fair games.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0d11",
+  "theme_color": "#0c0d11",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
