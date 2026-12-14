@@ -83,7 +83,7 @@ All settings are environment variables; see [`.env.example`](.env.example). With
 | Variable | Purpose |
 |---|---|
 | `SITE_URL` | Live domain; enables canonical tags, absolute share images and `sitemap.xml` |
-| `VITE_AD_PROVIDER`, `VITE_ADSENSE_CLIENT`, `VITE_AD_SLOT_*` | Display ads |
+| `VITE_AD_PROVIDER` (`aads`, `adsense`, `html`, or several like `adsense,aads`), `VITE_AADS_UNIT`, `VITE_ADSENSE_CLIENT`, `VITE_AD_SLOT_*` | Display ads |
 | `VITE_GAM_REWARDED_UNIT` | Rewarded ads (Google Ad Manager) |
 | `VITE_PASS_PUBLIC_KEY` + server secrets | Paid Pro pass (Razorpay) |
 

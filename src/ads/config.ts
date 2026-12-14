@@ -6,10 +6,17 @@
  *   VITE_ADSENSE_CLIENT=ca-pub-1234567890123456
  *   VITE_AD_SLOT_GAME_BELOW=1234567890  # AdSense ad-unit id per placement (VITE_AD_SLOT_<PLACEMENT>)
  *
- * Any other network (Bitmedia, A-ADS, Coinzilla, Adsterra banners…) gives you an HTML snippet per zone:
+ * A-ADS (aads.com): one unit id fills every placement, or override per placement:
+ *   VITE_AD_PROVIDER=aads
+ *   VITE_AADS_UNIT=2448856               # VITE_AADS_UNIT_<PLACEMENT> overrides it for one placement
+ *
+ * Any other network (Adsterra banners…) gives you an HTML snippet per zone:
  *   VITE_AD_PROVIDER=html
  *   VITE_AD_HTML_GAME_BELOW='<script src="https://network.example/zone.js?id=1"></script>'
  * Snippets run inside a sandboxed iframe sized to the placement, so they can't break the page.
+ *
+ * Several providers can run together, in priority order: VITE_AD_PROVIDER=adsense,aads fills each
+ * placement with AdSense where it has an ad-unit id and with A-ADS everywhere else.
  *
  * Add ?adpreview to any URL to see every placement as a labelled grey box.
  */
@@ -36,10 +43,27 @@ export const AD_SIZES: Record<AdPlacement, { desktop: [number, number]; mobile: 
 const env = import.meta.env as Record<string, string | undefined>;
 const key = (p: AdPlacement) => p.toUpperCase().replace(/-/g, '_');
 
-export const AD_PROVIDER = (env.VITE_AD_PROVIDER ?? 'none') as 'adsense' | 'html' | 'none';
+export type AdProvider = 'adsense' | 'aads' | 'html';
+/** Providers in priority order, from VITE_AD_PROVIDER (comma-separated; 'none' or empty = no ads). */
+export const AD_PROVIDERS: AdProvider[] = (env.VITE_AD_PROVIDER ?? 'none')
+  .split(',')
+  .map((x) => x.trim().toLowerCase())
+  .filter((x): x is AdProvider => x === 'adsense' || x === 'aads' || x === 'html');
 export const ADSENSE_CLIENT = env.VITE_ADSENSE_CLIENT ?? '';
 export const adSlotId = (p: AdPlacement) => env[`VITE_AD_SLOT_${key(p)}`] ?? '';
 export const adHtml = (p: AdPlacement) => env[`VITE_AD_HTML_${key(p)}`] ?? '';
+export const aadsUnit = (p: AdPlacement) => (env[`VITE_AADS_UNIT_${key(p)}`] || env.VITE_AADS_UNIT || '').trim();
+export const useAdsense = AD_PROVIDERS.includes('adsense') && Boolean(ADSENSE_CLIENT);
+
+/** Which provider fills this placement: the first configured one in priority order, or null. */
+export function adSourceFor(p: AdPlacement): AdProvider | null {
+  for (const prov of AD_PROVIDERS) {
+    if (prov === 'adsense' && ADSENSE_CLIENT && adSlotId(p)) return prov;
+    if (prov === 'aads' && /^\d+$/.test(aadsUnit(p))) return prov;
+    if (prov === 'html' && adHtml(p)) return prov;
+  }
+  return null;
+}
 
 export const adPreview = typeof location !== 'undefined' && new URLSearchParams(location.search).has('adpreview');
 
@@ -50,15 +74,13 @@ export const isAdFree = () => isAdFreeUser();
 export function placementEnabled(p: AdPlacement): boolean {
   if (isAdFree()) return false;
   if (adPreview) return true;
-  if (AD_PROVIDER === 'adsense') return Boolean(ADSENSE_CLIENT && adSlotId(p));
-  if (AD_PROVIDER === 'html') return Boolean(adHtml(p));
-  return false;
+  return adSourceFor(p) !== null;
 }
 
 let loaded = false;
 /** Loads the AdSense library once (also enables Auto ads / vignettes if switched on in AdSense). */
 export function loadAdProvider() {
-  if (loaded || AD_PROVIDER !== 'adsense' || !ADSENSE_CLIENT || isAdFree()) return;
+  if (loaded || !useAdsense || isAdFree()) return;
   loaded = true;
   if (document.querySelector('script[src*="adsbygoogle.js"]')) return; // already in the pre-rendered <head>
   const s = document.createElement('script');

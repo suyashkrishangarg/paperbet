@@ -8,19 +8,25 @@ import { loadEnv } from 'vite';
 
 // Same env vars as the app (.env files + process env), see src/ads/config.ts.
 const env = loadEnv('production', process.cwd(), 'VITE_');
-const adProvider = env.VITE_AD_PROVIDER || 'none';
+const adProviders = (env.VITE_AD_PROVIDER || 'none').split(',').map((x) => x.trim().toLowerCase());
 const adClient = env.VITE_ADSENSE_CLIENT || '';
+const useAdsense = adProviders.includes('adsense') && Boolean(adClient);
+const aadsUnit = (k) => (env[`VITE_AADS_UNIT_${k}`] || env.VITE_AADS_UNIT || '').trim();
 const adMarkup = (name) => {
   const k = name.toUpperCase().replace(/-/g, '_');
   const label = '<div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;text-align:center">Advertisement</div>';
-  if (adProvider === 'adsense' && adClient && env[`VITE_AD_SLOT_${k}`])
-    return `<div class="ad-slot">${label}<ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="${adClient}" data-ad-slot="${env[`VITE_AD_SLOT_${k}`]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`;
-  if (adProvider === 'html' && env[`VITE_AD_HTML_${k}`]) return `<div class="ad-slot">${label}${env[`VITE_AD_HTML_${k}`]}</div>`;
+  for (const prov of adProviders) {
+    if (prov === 'adsense' && adClient && env[`VITE_AD_SLOT_${k}`])
+      return `<div class="ad-slot">${label}<ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="${adClient}" data-ad-slot="${env[`VITE_AD_SLOT_${k}`]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`;
+    if (prov === 'aads' && /^\d+$/.test(aadsUnit(k)))
+      return `<div class="ad-slot">${label}<iframe title="Advertisement" data-aa="${aadsUnit(k)}" src="https://acceptable.a-ads.com/${aadsUnit(k)}/?size=Adaptive" loading="lazy" scrolling="no" style="border:0;padding:0;width:100%;max-width:728px;height:250px;overflow:hidden;background:transparent;display:block;margin:auto"></iframe></div>`;
+    if (prov === 'html' && env[`VITE_AD_HTML_${k}`]) return `<div class="ad-slot">${label}${env[`VITE_AD_HTML_${k}`]}</div>`;
+  }
   return '';
 };
 // AdSense: the verification meta tag and the library go on every page as soon as the publisher id is set,
 // so Google can review the site before any ad units exist (and Auto ads work if you turn them on).
-const adsHead = adProvider === 'adsense' && adClient
+const adsHead = useAdsense
   ? `<meta name="google-adsense-account" content="${adClient}" />\n    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}" crossorigin="anonymous"></script>`
   : '';
 const withAds = (html) => html.replace('<!--ads-head-->', adsHead).replace(/<!--ad:([a-z-]+)-->/g, (_, n) => adMarkup(n));
@@ -184,7 +190,7 @@ fs.writeFileSync(
   const inner = `<h1>Privacy policy</h1><p>Last updated ${new Date().toISOString().slice(0, 10)}.</p>
 ${sec('What ${BRAND.name} is', `${BRAND.name} is a free simulator that uses paper money only. Nothing can be bought, won or withdrawn.`)}
 ${sec('Data stored on your device', 'Your paper balance, settings, strategies and bet history are saved in your browser\'s local storage. They are not sent to us. Clearing your browser data deletes them.')}
-${sec('Advertising and cookies', 'We show ads from third-party networks such as Google AdSense. These providers may use cookies, device identifiers and similar technologies to serve and measure ads, including personalised ads based on your visits to this and other sites.', 'Google\'s use of advertising cookies lets it and its partners serve ads based on your visits. You can opt out of personalised advertising at <a href="https://adssettings.google.com">Google Ads Settings</a> or <a href="https://www.aboutads.info">www.aboutads.info</a>. Where the law requires it (for example in the EU and UK), we ask for your consent first.')}
+${sec('Advertising and cookies', 'We show ads from third-party networks such as A-ADS and Google AdSense. These providers may use cookies, device identifiers and similar technologies to serve and measure ads, including personalised ads based on your visits to this and other sites.', 'Google\'s use of advertising cookies lets it and its partners serve ads based on your visits. You can opt out of personalised advertising at <a href="https://adssettings.google.com">Google Ads Settings</a> or <a href="https://www.aboutads.info">www.aboutads.info</a>. Where the law requires it (for example in the EU and UK), we ask for your consent first.')}
 ${sec('Analytics', 'We may use privacy-friendly, aggregate analytics to count visits and improve the site.')}
 ${sec('Children', `${BRAND.name} is intended for adults (18+) and is not directed at children.`)}
 ${sec('Contact', 'Questions about this policy can be sent through the contact details on the site.')}`;
