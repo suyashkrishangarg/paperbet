@@ -2,11 +2,29 @@
 
 **Free betting strategy simulator with paper money.** Play 18 provably fair casino-style games, automate strategies like Martingale and Paroli, and backtest them over millions of bets, with no real money involved.
 
-🌐 **Live:** [paperbet.games](https://paperbet.games)
+### ▶ [Try the simulator at paperbet.games](https://paperbet.games)
+
+Free, no sign-up and no download: it runs in your browser and you start with a paper balance.
 
 > **Paper money only.** PaperBet does not take wagers. Balances cannot be bought, won or withdrawn, and the site is not affiliated with any casino. No betting strategy beats the house edge; this tool exists to show why. 18+.
 
-![PaperBet](public/og.png)
+[![PaperBet](public/og.png)](https://paperbet.games)
+
+## Try it
+
+| Want to… | Open |
+|---|---|
+| Browse all 18 games | [paperbet.games](https://paperbet.games) |
+| Run a dice strategy (switch to the **Strategy** tab) | [paperbet.games/dice](https://paperbet.games/dice) |
+| Test a crash auto-cashout | [paperbet.games/crash](https://paperbet.games/crash) |
+| Try Mines or Plinko | [/mines](https://paperbet.games/mines) · [/plinko](https://paperbet.games/plinko) |
+| See whether Martingale actually works | [paperbet.games/strategies/martingale](https://paperbet.games/strategies/martingale) |
+| Read every strategy guide | [paperbet.games/strategies](https://paperbet.games/strategies) |
+
+**Quick test:**
+1. Open [Dice](https://paperbet.games/dice) and pick the **Strategy** tab.
+2. Pick **Classic Martingale** from the strategy list and press start to watch it run live.
+3. Open the **Backtest Lab** from the top bar to run the same strategy across many seeds and see how often it busts.
 
 ## What it does
 
