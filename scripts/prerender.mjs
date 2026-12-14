@@ -166,7 +166,7 @@ ${a.tryIn.map((id, i) => `<a class="btn${i ? ' alt' : ''}" href="/${seo.slugOf(i
   routes.push(p);
 }
 {
-  const title = `Betting Strategy Guides & Simulators – Martingale, Paroli, D'Alembert | ${BRAND.name}`;
+  const title = `Betting Strategy Guides & Odds Explained – Martingale, House Edge, Variance | ${BRAND.name}`;
   const desc = 'Plain-English guides to popular betting strategies, each with a free paper-money simulator and million-bet backtests.';
   const inner = `<h1>Betting strategy guides</h1><p>${esc(desc)}</p><!--ad:article-top-->
 ${STRATEGY_ARTICLES.map((a) => `<div class="card"><h2 style="margin-top:0"><a href="/strategies/${a.slug}">${esc(a.name)}</a></h2><p>${esc(a.description)}</p></div>`).join('')}
@@ -228,7 +228,7 @@ ${sec('What you can do here', ul([
 ${sec('What it is not', `${BRAND.name} is not a casino and not a gambling service. There are no deposits, no wagers and no prizes. Paper money cannot be bought, sold, won, withdrawn or exchanged for anything. We do not link to or advertise real-money gambling sites, and we do not accept payment for promoting them.`)}
 ${sec('Why it exists', 'Betting systems are sold online with screenshots of winning streaks. A simulator shows the full picture: the long losing runs, the rare large loss that wipes out many small wins, and the house edge that no staking plan removes. The aim is that people understand the odds, so fewer of them lose real money chasing a system.')}
 ${sec('How the games work', `Each game uses the provably fair method common to crypto casino "originals": a hashed server seed, a client seed you can change, and a nonce that counts rounds. The payout tables follow the published rules of those games, so the house edge in the simulator matches the real thing. The <a href="/docs/strategy-json">strategy format docs</a> explain the rules engine in full.`)}
-${sec('Responsible play', `${BRAND.name} is for adults (18+). If gambling with real money is causing you harm, stop and talk to someone: in India, Tele-MANAS is free on 14416; elsewhere, <a href="https://www.gamblingtherapy.org">Gambling Therapy</a> offers free support in many languages. Our guides on <a href="/strategies/house-edge">house edge</a> and <a href="/strategies/gamblers-fallacy">the gambler's fallacy</a> are a good place to start.`)}
+${sec('Responsible play', `${BRAND.name} is for adults (18+). If gambling with real money is causing you harm, stop and talk to someone: in India, Tele-MANAS is free on 14416; elsewhere, <a href="https://www.gamblingtherapy.org">Gambling Therapy</a> offers free support in many languages. See our <a href="/strategies/responsible-gambling">responsible gambling guide</a> for warning signs and more helplines.`)}
 ${sec('How the site is funded', `${BRAND.name} is free to use and is supported by ads from Google AdSense. ${proFree ? 'Pro features are currently free for everyone.' : `An optional <a href="/pricing">Pro pass</a> unlocks extra software features.`} See the <a href="/privacy">privacy policy</a> for how ads use cookies.`)}
 ${sec('Contact', `Questions, corrections or feedback: ${mail}. We read everything and fix mistakes in the guides quickly.`)}`],
 
