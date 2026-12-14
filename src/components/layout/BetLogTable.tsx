@@ -95,7 +95,7 @@ export const BetLogTable: React.FC = () => {
               <th>Mult</th>
               <th>Result</th>
               <th>Payout ({sym})</th>
-              <th>Net Profit ({sym})</th>
+              <th>Net profit ({sym})</th>
               <th>Rule / Vault / Stop</th>
               <th>Fairness</th>
             </tr>

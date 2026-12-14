@@ -1,4 +1,4 @@
-import { Activity, ChevronDown, Coins, Home, Lock, Menu, Shield, User } from 'lucide-react';
+import { ChevronDown, Coins, Home, Lock, Menu, User } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { CURRENCIES, getCurrencyMeta, type CurrencyCode } from '../../engine/currencies';
 import { formatINR } from '../../engine/math';
@@ -24,8 +24,6 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
   const goHome = useSimulatorStore((s) => s.goHome);
   const switchCurrency = useSimulatorStore((s) => s.switchCurrency);
   const openWalletModal = useSimulatorStore((s) => s.openWalletModal);
-  const openBacktestModal = useSimulatorStore((s) => s.openBacktestModal);
-  const openRiskCalcModal = useSimulatorStore((s) => s.openRiskCalcModal);
   const openAccountModal = useSimulatorStore((s) => s.openAccountModal);
 
   const [currMenuOpen, setCurrMenuOpen] = useState(false);
@@ -62,12 +60,12 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
   return (
     <div className="topbar">
       <div className="topbar-left">
-        <button type="button" className="mobile-menu-btn" onClick={onOpenMobileMenu} title="Games Menu">
+        <button type="button" className="mobile-menu-btn" onClick={onOpenMobileMenu} title="Games menu" aria-label="Open games menu">
           <Menu size={18} />
         </button>
         {activeView === 'game' ? (
           <>
-            <button type="button" className="top-tool-btn" onClick={goHome} title="Back to Lobby">
+            <button type="button" className="top-tool-btn" onClick={goHome} title="Back to lobby">
               <Home size={14} />
               <span>Lobby</span>
             </button>
@@ -81,32 +79,12 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
             <div className="game-title-pill">
               <span>Lobby</span>
             </div>
-            <span className="brand-badge hide-mobile">Paper money · No deposit</span>
           </>
         )}
       </div>
 
       <div className="topbar-right">
         <ProButton />
-        <button
-          type="button"
-          className="top-tool-btn highlight hide-mobile"
-          onClick={() => openBacktestModal(true)}
-          title="100-Seed Parallel Batch & Dry-Run Simulator"
-        >
-          <Activity size={15} />
-          <span>Backtest Lab</span>
-        </button>
-        <button
-          type="button"
-          className="top-tool-btn hide-mobile"
-          onClick={() => openRiskCalcModal(true)}
-          title="Loss Streak Probabilities & Bankroll Survival"
-        >
-          <Shield size={15} />
-          <span>Risk Calc</span>
-        </button>
-
         {/* Multi-currency paper wallet switcher */}
         <div className="wallet-dropdown-anchor" ref={dropdownRef}>
           <div className="wallet-bar">
@@ -114,7 +92,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
               type="button"
               className="wallet-currency-trigger"
               onClick={() => setCurrMenuOpen((o) => !o)}
-              title="Switch Currency (Crypto & Fiat)"
+              title="Switch currency (crypto & fiat)"
             >
               <span
                 className="coin-badge"
@@ -127,7 +105,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
               <ChevronDown size={13} style={{ color: 'var(--text-muted)' }} />
             </button>
 
-            <div className="vault-bal" onClick={() => openWalletModal(true)} title="Open Paper Vault & FX">
+            <div className="vault-bal" onClick={() => openWalletModal(true)} title="Open paper vault & FX">
               <Lock size={12} />
               <span>{formatINR(vaultBalance, curMeta.symbol)}</span>
             </div>
@@ -142,7 +120,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
               <div className="curr-pop-head">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: 12.5 }}>
                   <Coins size={14} style={{ color: 'var(--green)' }} />
-                  <span>Select Currency Wallet</span>
+                  <span>Select currency wallet</span>
                 </div>
                 <div className="log-filter-pills">
                   {(['all', 'crypto', 'fiat'] as const).map((k) => (
@@ -189,7 +167,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
                         <div>
                           <div className="curr-opt-code">
                             <b>{c.code}</b>
-                            <span className="curr-kind-pill">{c.kind.toUpperCase()}</span>
+                            <span className="curr-kind-pill">{c.kind}</span>
                           </div>
                           <small>{c.name}</small>
                         </div>
@@ -210,10 +188,9 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
           type="button"
           className="top-tool-btn"
           onClick={() => openAccountModal(true)}
-          style={currentUser ? { borderColor: '#2c5e3b', color: '#7ff2c8' } : undefined}
         >
           <User size={15} />
-          <span>{currentUser ? currentUser.username : 'Sign In'}</span>
+          <span>{currentUser ? currentUser.username : 'Sign in'}</span>
         </button>
       </div>
     </div>

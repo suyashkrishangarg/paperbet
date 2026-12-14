@@ -13,7 +13,7 @@ export const BetAmountInput: React.FC<BetAmountInputProps> = ({
   value,
   onChange,
   disabled = false,
-  label = 'Bet Amount',
+  label = 'Bet amount',
 }) => {
   const balance = useSimulatorStore((s) => s.balance);
   const showMaxBet = useSimulatorStore((s) => s.settings.showMaxBet);

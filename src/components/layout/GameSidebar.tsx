@@ -18,6 +18,7 @@ import {
   PanelLeftClose,
   Play,
   Rocket,
+  Shield,
   SlidersHorizontal,
   Spade,
   TrendingUp,
@@ -64,6 +65,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({ mobileOpen, onCloseMob
   const launchGame = useSimulatorStore((s) => s.launchGame);
   const openBacktestModal = useSimulatorStore((s) => s.openBacktestModal);
   const openAccountModal = useSimulatorStore((s) => s.openAccountModal);
+  const openRiskCalcModal = useSimulatorStore((s) => s.openRiskCalcModal);
   const currentUser = useAuthStore((s) => s.currentUser);
 
   const [collapsed, setCollapsed] = useState(false);
@@ -75,8 +77,8 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({ mobileOpen, onCloseMob
 
   const groups: { key: 'originals' | 'cards' | 'arcade'; label: string }[] = [
     { key: 'originals', label: 'Originals' },
-    { key: 'cards', label: 'Cards & Table' },
-    { key: 'arcade', label: 'Arcade & Instant' },
+    { key: 'cards', label: 'Cards & table' },
+    { key: 'arcade', label: 'Arcade & instant' },
   ];
 
   return (
@@ -111,7 +113,8 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({ mobileOpen, onCloseMob
         <input
           type="text"
           className="nav-search"
-          placeholder="Search 18 games..."
+          placeholder="Search 18 games"
+          aria-label="Search games"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -128,7 +131,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({ mobileOpen, onCloseMob
         >
           <span className="nav-item-left">
             <Home size={16} />
-            <span className="nav-item-label">Home Lobby</span>
+            <span className="nav-item-label">Lobby</span>
           </span>
         </button>
 
@@ -141,8 +144,21 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({ mobileOpen, onCloseMob
           }}
         >
           <span className="nav-item-left">
-            <Activity size={16} style={{ color: '#b8abff' }} />
-            <span className="nav-item-label">Backtest Lab</span>
+            <Activity size={16} />
+            <span className="nav-item-label">Backtest lab</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="nav-item"
+          onClick={() => {
+            openRiskCalcModal(true);
+            onCloseMobile();
+          }}
+        >
+          <span className="nav-item-left">
+            <Shield size={16} />
+            <span className="nav-item-label">Risk calculator</span>
           </span>
         </button>
 
@@ -156,7 +172,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({ mobileOpen, onCloseMob
         >
           <span className="nav-item-left">
             <User size={16} style={{ color: currentUser ? 'var(--green)' : undefined }} />
-            <span className="nav-item-label">{currentUser ? currentUser.username : 'Account / Sign In'}</span>
+            <span className="nav-item-label">{currentUser ? currentUser.username : 'Sign in'}</span>
           </span>
         </button>
 

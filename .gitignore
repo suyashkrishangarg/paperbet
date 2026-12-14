@@ -10,3 +10,8 @@ dist/
 # Local build/tool state
 tsconfig.tsbuildinfo
 .ignore
+
+# Local design-skill tooling and state
+.taste-skill/
+.agents/
+.claude/

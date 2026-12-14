@@ -80,7 +80,7 @@ export const AccountModal: React.FC = () => {
         <div className="modal-header">
           <h2>
             <User size={18} />
-            {currentUser ? `Account: ${currentUser.username}` : 'Player Account (Save Progress)'}
+            {currentUser ? `Account: ${currentUser.username}` : 'Player account (save progress)'}
           </h2>
           <button type="button" className="close-btn" onClick={() => openAccountModal(false)}>
             &times;
@@ -95,11 +95,11 @@ export const AccountModal: React.FC = () => {
                 <b style={{ color: 'var(--green)' }}>{formatINR(balance + vaultBalance, sym)}</b>
               </div>
               <div className="vault-stat-box">
-                <small>Total Wagered</small>
+                <small>Total wagered</small>
                 <b>{formatINR(liveStats.wagered, sym)}</b>
               </div>
               <div className="vault-stat-box">
-                <small>Total Bets</small>
+                <small>Total bets</small>
                 <b>{liveStats.bets.toLocaleString('en-IN')}</b>
               </div>
             </div>

@@ -5,7 +5,7 @@ import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { GameBoard, ResultReadout, Segmented, SettingSelect } from '../shared/GameBoard';
 import { GamePanel } from '../shared/GamePanel';
 
-const colour = (m: number) => (m === 0 ? '#2b2e38' : m >= 9 ? '#ff5470' : m >= 2 ? '#ffbe4d' : m >= 1.5 ? '#9a86ff' : '#2ee6a6');
+const colour = (m: number) => (m === 0 ? '#2b2e38' : m >= 9 ? '#ff5470' : m >= 2 ? '#ffbe4d' : m >= 1.5 ? '#4da3ff' : '#2ee6a6');
 
 export const WheelGame: React.FC = () => {
   const runner = useGameRunner('wheel');

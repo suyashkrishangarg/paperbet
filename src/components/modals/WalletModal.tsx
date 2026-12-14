@@ -66,15 +66,15 @@ export const WalletModal: React.FC = () => {
 
         <div className="vault-summary-grid">
           <div className="vault-stat-box">
-            <small>Active Wallet</small>
+            <small>Active wallet</small>
             <b style={{ color: 'var(--green)' }}>{formatINR(balance, sym)}</b>
           </div>
           <div className="vault-stat-box">
-            <small>Vault Balance</small>
-            <b style={{ color: '#b8abff' }}>{formatINR(vaultBalance, sym)}</b>
+            <small>Vault balance</small>
+            <b style={{ color: '#8cc4ff' }}>{formatINR(vaultBalance, sym)}</b>
           </div>
           <div className="vault-stat-box">
-            <small>Total Net Worth</small>
+            <small>Total net worth</small>
             <b>{formatINR(round8(balance + vaultBalance), sym)}</b>
           </div>
         </div>
@@ -219,7 +219,7 @@ export const WalletModal: React.FC = () => {
               </button>
             </div>
             <div className="field-group">
-              <div className="field-header"><span>Custom Active Wallet Balance ({curMeta.code})</span></div>
+              <div className="field-header"><span>Custom active wallet balance ({curMeta.code})</span></div>
               <div className="input-box">
                 <span className="input-prefix">{sym}</span>
                 <input type="number" min="0" step="any" value={customBal} onChange={(e) => setCustomBal(e.target.value)} />

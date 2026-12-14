@@ -137,7 +137,7 @@ ${head}
 <style>
 body{margin:0;background:#0c0d11;color:#c9cbd6;font:16px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 a{color:#9d8bff}header{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto;padding:18px 20px}
-.logo{font-weight:800;font-size:20px;color:#fff;text-decoration:none}.logo b{color:#7b61ff}
+.logo{font-weight:800;font-size:20px;color:#fff;text-decoration:none}.logo b{color:#2ee6a6}
 .btn{display:inline-block;background:#2ee6a6;color:#06281c;font-weight:800;padding:10px 18px;border-radius:10px;text-decoration:none;margin:4px 6px 4px 0}
 .btn.alt{background:#23252e;color:#fff}main{max-width:820px;margin:0 auto;padding:8px 20px 60px}
 h1{color:#fff;font-size:32px;line-height:1.25;margin:16px 0}h2{color:#fff;font-size:22px;margin-top:32px}h3{color:#fff;font-size:17px}

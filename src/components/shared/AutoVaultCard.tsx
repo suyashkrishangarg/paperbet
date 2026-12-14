@@ -18,7 +18,7 @@ export const AutoVaultCard: React.FC = () => {
     statusColor = '#7ff2c8';
   } else if (autoVault.mode === 'balance') {
     statusText = `Balance ≥ ${formatINR(autoVault.threshold, sym)}`;
-    statusColor = '#b8abff';
+    statusColor = '#8cc4ff';
   } else if (autoReload.enabled) {
     statusText = 'Reload ON';
     statusColor = '#7ff2c8';
@@ -113,7 +113,7 @@ export const AutoVaultCard: React.FC = () => {
           {autoReload.enabled && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div className="field-group">
-                <div className="field-header"><span>Reload Balance ({sym}, 0 = Start Bal)</span></div>
+                <div className="field-header"><span>Reload balance ({sym}, 0 = start bal)</span></div>
                 <div className="input-box">
                   <span className="input-prefix">{sym}</span>
                   <input

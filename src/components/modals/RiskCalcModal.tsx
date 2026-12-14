@@ -74,11 +74,11 @@ export const RiskCalcModal: React.FC = () => {
 
         <div className="vault-summary-grid">
           <div className="vault-stat-box">
-            <small>Max Survivable Losses</small>
+            <small>Max survivable losses</small>
             <b style={{ color: 'var(--green)' }}>{maxSurv} losses</b>
           </div>
           <div className="vault-stat-box">
-            <small>Next Busting Bet</small>
+            <small>Next busting bet</small>
             <b style={{ color: 'var(--amber)' }}>{foundBust ? formatINR(bustBet, sym) : '25+ safe'}</b>
           </div>
           <div className="vault-stat-box">
@@ -89,7 +89,7 @@ export const RiskCalcModal: React.FC = () => {
 
         <div className="cond-grid">
           <div className="field-group">
-            <div className="field-header"><span>Base Bet ({sym})</span></div>
+            <div className="field-header"><span>Base bet ({sym})</span></div>
             <div className="input-box">
               <span className="input-prefix">{sym}</span>
               <input type="number" step="any" min="0" value={baseBet} onChange={(e) => setBaseBet(e.target.value)} />
@@ -103,7 +103,7 @@ export const RiskCalcModal: React.FC = () => {
             </div>
           </div>
           <div className="field-group">
-            <div className="field-header"><span>Win Chance (%)</span></div>
+            <div className="field-header"><span>Win chance (%)</span></div>
             <div className="input-box">
               <input type="number" step="any" min="0.01" max="98" value={winChance} onChange={(e) => setWinChance(e.target.value)} />
               <span className="input-suffix">%</span>
@@ -122,10 +122,10 @@ export const RiskCalcModal: React.FC = () => {
           <table>
             <thead>
               <tr>
-                <th>Loss Streak</th>
-                <th>Next Bet ({sym})</th>
-                <th>Cumulative Loss ({sym})</th>
-                <th>Streak Prob (1 in N)</th>
+                <th>Loss streak</th>
+                <th>Next bet ({sym})</th>
+                <th>Cumulative loss ({sym})</th>
+                <th>Streak prob (1 in N)</th>
                 <th>Status</th>
               </tr>
             </thead>

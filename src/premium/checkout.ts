@@ -46,7 +46,7 @@ export async function buyPass(): Promise<string | null> {
       order_id: orderId,
       name: BRAND.name,
       description: `Pro pass · ${days} days`,
-      theme: { color: '#7b61ff' },
+      theme: { color: '#2ee6a6' },
       handler: (r: RzpResponse) => resolve(r),
       modal: { ondismiss: () => resolve(null) },
     }).open();

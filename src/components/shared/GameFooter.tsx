@@ -50,7 +50,7 @@ export const GameFooter: React.FC = () => {
             id="reactSettingsBtn"
             type="button"
             className={`tool-icon-btn ${popOpen ? 'active' : ''}`}
-            title="Game Settings"
+            title="Game settings"
             onClick={togglePopover}
           >
             <Settings size={16} />
@@ -58,7 +58,7 @@ export const GameFooter: React.FC = () => {
           <button
             type="button"
             className={`tool-icon-btn ${settings.theatreMode ? 'active' : ''}`}
-            title="Theatre Mode"
+            title="Theatre mode"
             onClick={() => updateSettings({ theatreMode: !settings.theatreMode })}
           >
             <Maximize2 size={16} />
@@ -66,7 +66,7 @@ export const GameFooter: React.FC = () => {
           <button
             type="button"
             className={`tool-icon-btn ${liveOpen ? 'active' : ''}`}
-            title="Live Stats Graph"
+            title="Live stats graph"
             onClick={() => setLiveStatsUI({ open: !liveOpen })}
           >
             <BarChart2 size={16} />
@@ -74,7 +74,7 @@ export const GameFooter: React.FC = () => {
           <button
             type="button"
             className="tool-icon-btn"
-            title="Game Info & Hotkeys"
+            title="Game info & hotkeys"
             onClick={() => openGameInfoModal(true)}
           >
             <Info size={16} />
@@ -83,7 +83,7 @@ export const GameFooter: React.FC = () => {
 
         <div className="footer-right">
           <span className="nonce-chip">
-            Pair Bets: <b>{seeds.pairBets}</b> · Next Nonce: <b>{seeds.nonce}</b>
+            Pair bets: <b>{seeds.pairBets}</b> · Next nonce: <b>{seeds.nonce}</b>
           </span>
           <button type="button" className="fairness-btn" onClick={() => openFairnessModal('seeds')}>
             <ShieldCheck size={15} style={{ color: 'var(--green)' }} />
@@ -157,7 +157,7 @@ export const GameFooter: React.FC = () => {
             />
           </label>
           <div className="field-group" style={{ paddingTop: 6, borderTop: '1px solid var(--border)' }}>
-            <div className="field-header"><span>Max Bet Cap ({settings.currencySymbol}, 0 = off)</span></div>
+            <div className="field-header"><span>Max bet cap ({settings.currencySymbol}, 0 = off)</span></div>
             <div className="input-box">
               <span className="input-prefix">{settings.currencySymbol}</span>
               <input

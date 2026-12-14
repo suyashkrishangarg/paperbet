@@ -494,7 +494,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
 
         {mode === 'manual' && (
           <div className="field-group">
-            <div className="field-header"><span>Profit on Win</span></div>
+            <div className="field-header"><span>Profit on win</span></div>
             <div className="input-box readonly">
               <span className="input-prefix">{sym}</span>
               <input type="text" readOnly value={formatInputNum(profitOnWin)} />
@@ -505,7 +505,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
         {mode === 'auto' && (
           <>
             <div className="field-group">
-              <div className="field-header"><span>Number of Bets (0 = ∞)</span></div>
+              <div className="field-header"><span>Number of bets (0 = ∞)</span></div>
               <div className="input-box">
                 <input
                   type="number"
@@ -524,7 +524,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
             </div>
 
             <div className="field-group">
-              <div className="field-header"><span>On Win</span></div>
+              <div className="field-header"><span>On win</span></div>
               <div className="strategy-row">
                 <div className="toggle-pill">
                   <button
@@ -550,7 +550,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
             </div>
 
             <div className="field-group">
-              <div className="field-header"><span>On Loss</span></div>
+              <div className="field-header"><span>On loss</span></div>
               <div className="strategy-row">
                 <div className="toggle-pill">
                   <button
@@ -576,7 +576,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
             </div>
 
             <div className="field-group">
-              <div className="field-header"><span>Stop on Profit ({sym}, 0 = off)</span></div>
+              <div className="field-header"><span>Stop on profit ({sym}, 0 = off)</span></div>
               <div className="input-box">
                 <span className="input-prefix">{sym}</span>
                 <input type="number" min="0" step="any" value={stopOnProfit} onChange={(e) => setStopOnProfit(e.target.value)} />
@@ -584,7 +584,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
             </div>
 
             <div className="field-group">
-              <div className="field-header"><span>Stop on Loss ({sym}, 0 = off)</span></div>
+              <div className="field-header"><span>Stop on loss ({sym}, 0 = off)</span></div>
               <div className="input-box">
                 <span className="input-prefix">{sym}</span>
                 <input type="number" min="0" step="any" value={stopOnLoss} onChange={(e) => setStopOnLoss(e.target.value)} />
@@ -596,7 +596,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
         {mode === 'strategy' && (
           <>
             <div className="field-group">
-              <div className="field-header"><span>Number of Bets (0 = ∞)</span></div>
+              <div className="field-header"><span>Number of bets (0 = ∞)</span></div>
               <div className="input-box">
                 <input
                   type="number"
@@ -615,7 +615,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
             </div>
 
             <div className="field-group">
-              <div className="field-header"><span>Select Strategy</span></div>
+              <div className="field-header"><span>Select strategy</span></div>
               <div className="input-box">
                 <select
                   value={activeStrat?.id ?? ''}
@@ -673,7 +673,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
 
             <div className="field-group">
               <div className="field-header">
-                <span>Active Conditions (Top → Bottom)</span>
+                <span>Active conditions (top → bottom)</span>
               </div>
               <div className="strat-preview">
                 {!activeStrat ? (
@@ -705,13 +705,13 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
         >
           {running
             ? runType === 'strategy'
-              ? 'Stop Strategy'
-              : 'Stop Autobet'
+              ? 'Stop strategy'
+              : 'Stop autobet'
             : mode === 'manual'
             ? 'Bet'
             : mode === 'auto'
-            ? 'Start Autobet'
-            : 'Start Strategy'}
+            ? 'Start autobet'
+            : 'Start strategy'}
         </button>
 
         <SpeedPills />
@@ -719,15 +719,15 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
         {running && (
           <div className="run-hud">
             <div className="run-hud-item">
-              <span>Run Bets</span>
+              <span>Run bets</span>
               <b>{runStats.bets}</b>
             </div>
             <div className="run-hud-item">
-              <span>Next Bet</span>
+              <span>Next bet</span>
               <b>{formatINR(currentRunBet, sym)}</b>
             </div>
             <div className="run-hud-item">
-              <span>Run Profit</span>
+              <span>Run profit</span>
               <b style={{ color: runStats.profit > 0 ? 'var(--green)' : runStats.profit < 0 ? 'var(--red)' : '#fff' }}>
                 {runStats.profit > 0 ? '+' : ''}
                 {formatINR(runStats.profit, sym)}
@@ -895,7 +895,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
 
           <div className="field-group">
             <div className="field-header">
-              <span>{condition === 'above' ? 'Roll Over' : 'Roll Under'}</span>
+              <span>{condition === 'above' ? 'Roll over' : 'Roll under'}</span>
             </div>
             <div className="input-box">
               <input
@@ -909,7 +909,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
               <button
                 type="button"
                 className="swap-btn"
-                title="Switch Roll Over / Roll Under"
+                title="Switch roll over / roll under"
                 onClick={() => {
                   sfxTick();
                   flipCondition();
@@ -921,7 +921,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
           </div>
 
           <div className="field-group">
-            <div className="field-header"><span>Win Chance</span></div>
+            <div className="field-header"><span>Win chance</span></div>
             <div className="input-box">
               <input
                 type="number"

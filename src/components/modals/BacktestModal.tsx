@@ -109,7 +109,7 @@ export const BacktestModal: React.FC = () => {
   const activeStrat = strategies.find((s) => s.id === activeStrategyId) ??
     strategies[0] ?? {
       id: '',
-      name: 'Flat 2× Baseline (No Custom Strategy)',
+      name: 'Flat 2× baseline (no custom strategy)',
       defaults: { betAmount: 1, multiplier: 2, condition: 'above' as const },
       conditions: [],
     };
@@ -140,7 +140,7 @@ export const BacktestModal: React.FC = () => {
   const runBatch = () => {
     if (running) return;
     if (!parsedSeeds.length) {
-      window.alert('Paste or upload at least 1 valid seed pair (or click Generate Sample Seeds).');
+      window.alert('Paste or upload at least 1 valid seed pair (or click Generate sample seeds).');
       return;
     }
     if (!isPro()) {
@@ -150,7 +150,7 @@ export const BacktestModal: React.FC = () => {
     }
     const sortedHz = [...selectedHorizons].sort((a, b) => a - b);
     if (!sortedHz.length && !includeBust) {
-      window.alert('Select at least one bet horizon or To Bust.');
+      window.alert('Select at least one bet horizon or To bust.');
       return;
     }
 
@@ -385,7 +385,7 @@ export const BacktestModal: React.FC = () => {
     >
       <div className="modal" style={{ maxWidth: 1060 }}>
         <div className="modal-header">
-          <h2>Strategy Backtest Lab (Dry-Run)</h2>
+          <h2>Strategy backtest lab (dry run)</h2>
           <button
             type="button"
             className="close-btn"
@@ -404,10 +404,10 @@ export const BacktestModal: React.FC = () => {
 
         <div className="modal-tabs">
           <button type="button" className={`modal-tab ${tab === 'batch' ? 'active' : ''}`} onClick={() => setTab('batch')}>
-            Parallel Multi-Seed Batch (1k → 1M + Bust)
+            Multi-seed batch (1k → 1M + bust)
           </button>
           <button type="button" className={`modal-tab ${tab === 'single' ? 'active' : ''}`} onClick={() => setTab('single')}>
-            Single-Seed Quick Dry-Run
+            Single-seed dry run
           </button>
         </div>
 
@@ -455,7 +455,7 @@ export const BacktestModal: React.FC = () => {
               }}
             >
               {strategies.length === 0 ? (
-                <option value="">Flat 2× Baseline (No custom strategy)</option>
+                <option value="">Flat 2× baseline (no custom strategy)</option>
               ) : (
                 strategies.map((st) => (
                   <option key={st.id} value={st.id}>
@@ -471,7 +471,7 @@ export const BacktestModal: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="field-group">
               <div className="field-header">
-                <span>Stake Previous Seed Pairs (JSON array or lines: <code>serverSeed, clientSeed, nonce</code>)</span>
+                <span>Previous seed pairs from Stake (JSON array or lines: <code>serverSeed, clientSeed, nonce</code>)</span>
                 <span className={`bt-seed-badge ${parsedSeeds.length === 0 ? 'empty' : ''}`}>
                   {parsedSeeds.length} seed pair{parsedSeeds.length === 1 ? '' : 's'} parsed
                 </span>
@@ -494,7 +494,7 @@ export const BacktestModal: React.FC = () => {
               />
               <div className="btn-row" style={{ marginTop: 4 }}>
                 <label className="sec-btn sm" style={{ cursor: 'pointer' }}>
-                  Upload JSON / CSV / TXT
+                  Upload JSON, CSV or TXT
                   <input
                     type="file"
                     accept=".json,.csv,.txt"
@@ -518,7 +518,7 @@ export const BacktestModal: React.FC = () => {
                     setSeedsText(lines.join('\n'));
                   }}
                 >
-                  Generate {pro ? 100 : FREE_LIMITS.seeds} Sample Seeds
+                  Generate {pro ? 100 : FREE_LIMITS.seeds} sample seeds
                 </button>
                 <button type="button" className="sec-btn sm" onClick={() => setSeedsText('')}>
                   Clear
@@ -548,46 +548,46 @@ export const BacktestModal: React.FC = () => {
                 <input type="checkbox" checked={includeBust} onChange={(e) => {
                   if (e.target.checked && !requirePro('"To bust" backtests are part of Pro.')) return;
                   setIncludeBust(e.target.checked);
-                }} /> To Bust{!pro && <span className="pro-tag">PRO</span>}
+                }} /> To bust{!pro && <span className="pro-tag">PRO</span>}
               </label>
               <label className="bt-hz-chip" style={{ marginLeft: 'auto' }}>
-                <input type="checkbox" checked={ignoreStops} onChange={(e) => setIgnoreStops(e.target.checked)} /> Ignore Stop Rules
+                <input type="checkbox" checked={ignoreStops} onChange={(e) => setIgnoreStops(e.target.checked)} /> Ignore stop rules
               </label>
             </div>
 
             <div className="cond-grid">
               <div className="field-group">
-                <div className="field-header"><span>Starting Wallet / Seed ({sym})</span></div>
+                <div className="field-header"><span>Starting wallet per seed ({sym})</span></div>
                 <div className="input-box">
                   <span className="input-prefix">{sym}</span>
                   <input type="number" step="any" min="0" value={batchStartBal} onChange={(e) => setBatchStartBal(e.target.value)} />
                 </div>
               </div>
               <div className="field-group">
-                <div className="field-header"><span>Starting Vault / Seed ({sym})</span></div>
+                <div className="field-header"><span>Starting vault per seed ({sym})</span></div>
                 <div className="input-box">
                   <span className="input-prefix">{sym}</span>
                   <input type="number" step="any" min="0" value={batchStartVault} onChange={(e) => setBatchStartVault(e.target.value)} />
                 </div>
               </div>
               <div className="field-group">
-                <div className="field-header"><span>To-Bust Safety Cap</span></div>
+                <div className="field-header"><span>To-bust safety cap</span></div>
                 <div className="input-box">
                   <select value={bustCap} onChange={(e) => setBustCap(Number(e.target.value))}>
-                    <option value={2000000}>2,000,000 Bets</option>
-                    <option value={5000000}>5,000,000 Bets</option>
-                    <option value={10000000}>10,000,000 Bets</option>
+                    <option value={2000000}>2,000,000 bets</option>
+                    <option value={5000000}>5,000,000 bets</option>
+                    <option value={10000000}>10,000,000 bets</option>
                   </select>
                 </div>
               </div>
               <div className="field-group">
-                <div className="field-header"><span>Parallel Workers</span></div>
+                <div className="field-header"><span>Parallel workers</span></div>
                 <div className="input-box">
                   <select value={workerCount} onChange={(e) => setWorkerCount(Number(e.target.value))}>
-                    <option value={defaultThreads}>Auto ({defaultThreads} Threads)</option>
-                    <option value={2}>2 Threads</option>
-                    <option value={4}>4 Threads</option>
-                    <option value={8}>8 Threads</option>
+                    <option value={defaultThreads}>Auto ({defaultThreads} threads)</option>
+                    <option value={2}>2 threads</option>
+                    <option value={4}>4 threads</option>
+                    <option value={8}>8 threads</option>
                   </select>
                 </div>
               </div>
@@ -596,7 +596,7 @@ export const BacktestModal: React.FC = () => {
             <div className="btn-row" style={{ justifyContent: 'space-between' }}>
               <div className="btn-row">
                 <button type="button" className="sec-btn accent" disabled={running} onClick={runBatch}>
-                  Run Parallel Backtest
+                  Run backtest
                 </button>
                 {running && (
                   <button
@@ -614,7 +614,7 @@ export const BacktestModal: React.FC = () => {
               </div>
               <div className="btn-row">
                 <button type="button" className="sec-btn sm" disabled={!report} onClick={exportCsv}>
-                  Export All CSV
+                  Export CSV
                 </button>
               </div>
             </div>
@@ -632,7 +632,7 @@ export const BacktestModal: React.FC = () => {
             )}
 
             <div className="field-group">
-              <div className="field-header"><span>Aggregated Results Across All Seeds (By Horizon)</span></div>
+              <div className="field-header"><span>Aggregated results across all seeds (by horizon)</span></div>
               <div className="bt-table-wrap">
                 <table>
                   <thead>
@@ -640,12 +640,12 @@ export const BacktestModal: React.FC = () => {
                       <th>Horizon</th>
                       <th>Survival</th>
                       <th>Profitable</th>
-                      <th>Avg Profit</th>
-                      <th>Median Profit</th>
+                      <th>Avg profit</th>
+                      <th>Median profit</th>
                       <th>Best / Worst</th>
-                      <th>Avg Vault</th>
-                      <th>Avg Wagered</th>
-                      <th>Avg Bets</th>
+                      <th>Avg vault</th>
+                      <th>Avg wagered</th>
+                      <th>Avg bets</th>
                       <th>Worst DD</th>
                       <th>Max W/L</th>
                       <th>Reloads</th>
@@ -655,7 +655,7 @@ export const BacktestModal: React.FC = () => {
                     {!report ? (
                       <tr>
                         <td colSpan={12} className="hint" style={{ textAlign: 'center', padding: 14 }}>
-                          Paste seeds and click Run Parallel Backtest to compare 1k, 5k, 10k, 100k, 1M &amp; To-Bust results.
+                          Paste seeds and click Run backtest to compare 1k, 5k, 10k, 100k, 1M &amp; To-Bust results.
                         </td>
                       </tr>
                     ) : (
@@ -679,7 +679,7 @@ export const BacktestModal: React.FC = () => {
                         const reloads = snaps.reduce((a, s) => a + s.reloads, 0);
                         return (
                           <tr key={k}>
-                            <td><b>{k === 'bust' ? 'To Bust' : `${Number(k).toLocaleString('en-IN')} Bets`}</b></td>
+                            <td><b>{k === 'bust' ? 'To bust' : `${Number(k).toLocaleString("en-IN")} bets`}</b></td>
                             <td className={survived === n ? 'win-txt' : survived === 0 ? 'loss-txt' : ''}>
                               {survived}/{n} ({((survived / n) * 100).toFixed(1)}%)
                             </td>
@@ -717,7 +717,7 @@ export const BacktestModal: React.FC = () => {
                     <select className="ls-select" value={viewHorizon} onChange={(e) => setViewHorizon(e.target.value)}>
                       {horizonKeys.slice().reverse().map((k) => (
                         <option key={k} value={k}>
-                          View: {k === 'bust' ? 'To Bust' : `${Number(k).toLocaleString('en-IN')} Bets`}
+                          View: {k === 'bust' ? 'To bust' : `${Number(k).toLocaleString("en-IN")} bets`}
                         </option>
                       ))}
                     </select>
@@ -727,8 +727,8 @@ export const BacktestModal: React.FC = () => {
                       onChange={(e) => setViewStatus(e.target.value as 'all' | 'survived' | 'busted')}
                     >
                       <option value="all">Status: All</option>
-                      <option value="survived">Survived Only</option>
-                      <option value="busted">Busted Only</option>
+                      <option value="survived">Survived only</option>
+                      <option value="busted">Busted only</option>
                     </select>
                   </div>
                 </div>
@@ -737,18 +737,18 @@ export const BacktestModal: React.FC = () => {
                     <thead>
                       <tr>
                         <th>#</th>
-                        <th>Server Seed</th>
+                        <th>Server seed</th>
                         <th>Client</th>
                         <th>Nonce</th>
                         <th>Outcome</th>
                         <th>Bets</th>
-                        <th>Net Profit</th>
-                        <th>Final Net</th>
+                        <th>Net profit</th>
+                        <th>Final net</th>
                         <th>Vault</th>
                         <th>Wagered</th>
                         <th>Max DD</th>
                         <th>Max W/L</th>
-                        <th>High Bet</th>
+                        <th>High bet</th>
                         <th>Action</th>
                       </tr>
                     </thead>
@@ -799,26 +799,26 @@ export const BacktestModal: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="cond-grid">
               <div className="field-group">
-                <div className="field-header"><span>Simulated Bets</span></div>
+                <div className="field-header"><span>Simulated bets</span></div>
                 <div className="input-box">
                   <select value={singleBets} onChange={(e) => setSingleBets(Number(e.target.value))}>
-                    <option value={1000}>1,000 Bets</option>
-                    <option value={5000}>5,000 Bets</option>
-                    <option value={10000}>10,000 Bets</option>
-                    <option value={50000}>50,000 Bets</option>
-                    <option value={100000}>100,000 Bets</option>
+                    <option value={1000}>1,000 bets</option>
+                    <option value={5000}>5,000 bets</option>
+                    <option value={10000}>10,000 bets</option>
+                    <option value={50000}>50,000 bets</option>
+                    <option value={100000}>100,000 bets</option>
                   </select>
                 </div>
               </div>
               <div className="field-group">
-                <div className="field-header"><span>Starting Wallet ({sym})</span></div>
+                <div className="field-header"><span>Starting wallet ({sym})</span></div>
                 <div className="input-box">
                   <span className="input-prefix">{sym}</span>
                   <input type="number" step="any" min="0" value={singleBal} onChange={(e) => setSingleBal(e.target.value)} />
                 </div>
               </div>
               <div className="field-group">
-                <div className="field-header"><span>Starting Vault ({sym})</span></div>
+                <div className="field-header"><span>Starting vault ({sym})</span></div>
                 <div className="input-box">
                   <span className="input-prefix">{sym}</span>
                   <input type="number" step="any" min="0" value={singleVault} onChange={(e) => setSingleVault(e.target.value)} />
@@ -828,7 +828,7 @@ export const BacktestModal: React.FC = () => {
                 <div className="field-header"><span>RNG Seed Source</span></div>
                 <div className="input-box">
                   <select value={singleSeedMode} onChange={(e) => setSingleSeedMode(e.target.value as 'random' | 'active')}>
-                    <option value="random">Fresh Random Seed</option>
+                    <option value="random">Fresh random seed</option>
                     <option value="active">Active Stake Seed &amp; Nonce</option>
                   </select>
                 </div>
@@ -843,18 +843,18 @@ export const BacktestModal: React.FC = () => {
             </div>
 
             <div className="bt-summary-grid">
-              <div className="vault-stat-box"><small>Final Net Worth</small><b>{singleRes ? formatINR(singleRes.finalNet, sym) : '—'}</b></div>
+              <div className="vault-stat-box"><small>Final net worth</small><b>{singleRes ? formatINR(singleRes.finalNet, sym) : '—'}</b></div>
               <div className="vault-stat-box">
-                <small>Total Profit</small>
+                <small>Total profit</small>
                 <b style={{ color: singleRes ? (singleRes.profit >= 0 ? 'var(--green)' : 'var(--red)') : undefined }}>
                   {singleRes ? `${singleRes.profit > 0 ? '+' : ''}${formatINR(singleRes.profit, sym)}` : '—'}
                 </b>
               </div>
-              <div className="vault-stat-box"><small>Total Wagered</small><b>{singleRes ? formatINR(singleRes.wagered, sym) : '—'}</b></div>
-              <div className="vault-stat-box"><small>Bets Completed</small><b>{singleRes ? singleRes.betsDone : '—'}</b></div>
+              <div className="vault-stat-box"><small>Total wagered</small><b>{singleRes ? formatINR(singleRes.wagered, sym) : '—'}</b></div>
+              <div className="vault-stat-box"><small>Bets completed</small><b>{singleRes ? singleRes.betsDone : '—'}</b></div>
               <div className="vault-stat-box"><small>Final Wallet / Vault</small><b>{singleRes ? singleRes.splitBal : '—'}</b></div>
               <div className="vault-stat-box"><small>Peak / Max Drawdown</small><b>{singleRes ? singleRes.peakDd : '—'}</b></div>
-              <div className="vault-stat-box"><small>Max Streak (W / L)</small><b>{singleRes ? singleRes.streaks : '—'}</b></div>
+              <div className="vault-stat-box"><small>Max streak (W / L)</small><b>{singleRes ? singleRes.streaks : '—'}</b></div>
               <div className="vault-stat-box"><small>Max Bet / Reloads</small><b>{singleRes ? singleRes.maxBetRel : '—'}</b></div>
             </div>
 

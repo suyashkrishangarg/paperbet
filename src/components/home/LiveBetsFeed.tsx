@@ -29,9 +29,9 @@ export const LiveBetsFeed: React.FC = () => {
           <h2 style={{ fontSize: 16, fontWeight: 800 }}>Your recent bets ({betLog.length})</h2>
           <div className="log-filter-pills">
             {([
-              ['all', 'All Bets'],
-              ['wins', 'Wins Only'],
-              ['highmult', 'High Mult (≥2×)'],
+              ['all', 'All bets'],
+              ['wins', 'Wins only'],
+              ['highmult', 'High mult (≥2×)'],
             ] as const).map(([k, lbl]) => (
               <button
                 key={k}

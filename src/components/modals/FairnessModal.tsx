@@ -121,7 +121,7 @@ export const FairnessModal: React.FC = () => {
         {tab === 'seeds' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div className="field-group">
-              <div className="field-header"><span>Active Client Seed</span></div>
+              <div className="field-header"><span>Active client seed</span></div>
               <div className="input-box readonly">
                 <input type="text" className="mono" readOnly value={seeds.clientSeed} />
                 <button
@@ -136,7 +136,7 @@ export const FairnessModal: React.FC = () => {
             </div>
 
             <div className="field-group">
-              <div className="field-header"><span>Active Server Seed (Hashed)</span></div>
+              <div className="field-header"><span>Active server seed (hashed)</span></div>
               <div className="input-box readonly">
                 <input type="text" className="mono" readOnly value={activeServerHash} />
                 <button
@@ -158,7 +158,7 @@ export const FairnessModal: React.FC = () => {
                 </div>
               </div>
               <div className="field-group">
-                <div className="field-header"><span>Next Bet Nonce</span></div>
+                <div className="field-header"><span>Next bet nonce</span></div>
                 <div className="input-box">
                   <input
                     type="number"
@@ -194,7 +194,7 @@ export const FairnessModal: React.FC = () => {
                 <button
                   type="button"
                   className="sec-btn"
-                  title="Randomize Client Seed"
+                  title="Randomize client seed"
                   style={{ borderRadius: 0, height: 35 }}
                   onClick={randomizeNextClientSeed}
                 >
@@ -215,7 +215,7 @@ export const FairnessModal: React.FC = () => {
             </div>
 
             <div className="field-group">
-              <div className="field-header"><span>Next Server Seed (Hashed)</span></div>
+              <div className="field-header"><span>Next server seed (hashed)</span></div>
               <div className="input-box readonly">
                 <input type="text" className="mono" readOnly value={nextServerHash} />
               </div>
@@ -235,12 +235,12 @@ export const FairnessModal: React.FC = () => {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <p className="hint">
-              Paste any unhashed Stake <b>Server Seed</b>, <b>Client Seed</b>, and starting <b>Nonce</b> to verify
+              Paste any unhashed Stake <b>Server seed</b>, <b>Client seed</b>, and starting <b>Nonce</b> to verify
               outcomes across Stake Originals or load them live into the simulator.
             </p>
 
             <div className="field-group">
-              <div className="field-header"><span>Server Seed (Unhashed)</span></div>
+              <div className="field-header"><span>Server seed (unhashed)</span></div>
               <div className="input-box">
                 <input
                   type="text"
@@ -254,13 +254,13 @@ export const FairnessModal: React.FC = () => {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 110px 130px', gap: 10 }}>
               <div className="field-group">
-                <div className="field-header"><span>Client Seed</span></div>
+                <div className="field-header"><span>Client seed</span></div>
                 <div className="input-box">
                   <input type="text" className="mono" value={vClient} onChange={(e) => setVClient(e.target.value)} />
                 </div>
               </div>
               <div className="field-group">
-                <div className="field-header"><span>Start Nonce</span></div>
+                <div className="field-header"><span>Start nonce</span></div>
                 <div className="input-box">
                   <input
                     type="number"

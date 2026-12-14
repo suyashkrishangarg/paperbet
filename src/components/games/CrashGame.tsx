@@ -160,13 +160,13 @@ function draw(canvas: HTMLCanvasElement | null, mult: number, crashed: boolean, 
   const tEnd = timeFor(mult) || 0.001;
   const xFor = (t: number) => pad + (t / Math.max(tEnd, 3)) * (w - pad * 2);
   const grad = ctx.createLinearGradient(0, h, 0, 0);
-  grad.addColorStop(0, crashed && cashAt === null ? 'rgba(255,84,112,0.0)' : 'rgba(123,97,255,0.0)');
-  grad.addColorStop(1, crashed && cashAt === null ? 'rgba(255,84,112,0.35)' : 'rgba(123,97,255,0.35)');
+  grad.addColorStop(0, crashed && cashAt === null ? 'rgba(255,84,112,0.0)' : 'rgba(46,230,166,0.0)');
+  grad.addColorStop(1, crashed && cashAt === null ? 'rgba(255,84,112,0.35)' : 'rgba(46,230,166,0.30)');
   ctx.beginPath();
   ctx.moveTo(xFor(0), yFor(1));
   const steps = 60;
   for (let i = 1; i <= steps; i++) { const t = (tEnd * i) / steps; ctx.lineTo(xFor(t), yFor(Math.min(mult, Math.exp(0.1 * t)))); }
-  ctx.strokeStyle = crashed && cashAt === null ? '#ff5470' : '#9a86ff';
+  ctx.strokeStyle = crashed && cashAt === null ? '#ff5470' : '#2ee6a6';
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.lineTo(xFor(tEnd), h - pad); ctx.lineTo(xFor(0), h - pad); ctx.closePath();

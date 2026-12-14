@@ -18,7 +18,7 @@ export const GAME_COVERS: Record<GameId, GameCoverStyle> = {
         <defs>
           <linearGradient id="diceGlow" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#2ee6a6" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#7b61ff" stopOpacity="0" />
+            <stop offset="100%" stopColor="#4da3ff" stopOpacity="0" />
           </linearGradient>
         </defs>
         <circle cx="90" cy="54" r="46" fill="url(#diceGlow)" />
@@ -142,7 +142,7 @@ export const GAME_COVERS: Record<GameId, GameCoverStyle> = {
     ),
   },
   limbo: {
-    gradient: 'linear-gradient(145deg, #24124f 0%, #5e2499 60%, #150b30 100%)',
+    gradient: 'linear-gradient(145deg, #0a2a3d 0%, #12577a 60%, #061823 100%)',
     accent: '#ffb347',
     maxMult: '1,000,000×',
     art: (
@@ -150,7 +150,7 @@ export const GAME_COVERS: Record<GameId, GameCoverStyle> = {
         <path d="M35 95 L98 32" stroke="#ffb347" strokeWidth="4" strokeLinecap="round" strokeDasharray="5 5" opacity="0.65" />
         <g transform="translate(106 24) rotate(45)">
           <path d="M0,-14 C8,-6 10,8 0,18 C-10,8 -8,-6 0,-14 Z" fill="#fff" />
-          <circle cx="0" cy="0" r="3.5" fill="#7b2cbf" />
+          <circle cx="0" cy="0" r="3.5" fill="#2c78bf" />
           <path d="M-5,14 L0,24 L5,14 Z" fill="#ffb347" />
         </g>
         <rect x="44" y="64" width="92" height="28" rx="7" fill="rgba(10, 11, 15,0.82)" stroke="#ffb347" strokeWidth="1.2" />
@@ -161,8 +161,8 @@ export const GAME_COVERS: Record<GameId, GameCoverStyle> = {
     ),
   },
   keno: {
-    gradient: 'linear-gradient(145deg, #240846 0%, #4e178a 60%, #17062d 100%)',
-    accent: '#e0aaff',
+    gradient: 'linear-gradient(145deg, #0a2e2a 0%, #13615a 60%, #061a18 100%)',
+    accent: '#aad6ff',
     maxMult: '1,000×',
     art: (
       <svg viewBox="0 0 180 120" className="cover-svg" aria-hidden="true">
@@ -181,8 +181,8 @@ export const GAME_COVERS: Record<GameId, GameCoverStyle> = {
                   width="24"
                   height="22"
                   rx="5"
-                  fill={hit ? '#2ee6a6' : picked ? '#7b2cbf' : '#262935'}
-                  stroke={hit ? '#9ef01a' : picked ? '#e0aaff' : '#33416e'}
+                  fill={hit ? '#2ee6a6' : picked ? '#2c78bf' : '#262935'}
+                  stroke={hit ? '#9ef01a' : picked ? '#aad6ff' : '#33416e'}
                 />
                 <text
                   x={x + 12}
@@ -210,7 +210,7 @@ export const GAME_COVERS: Record<GameId, GameCoverStyle> = {
         <circle cx="90" cy="60" r="38" fill="#0d2219" stroke="#2c5e42" strokeWidth="8" />
         <path d="M90 22 A38 38 0 0 1 128 60" fill="none" stroke="#2ee6a6" strokeWidth="8" />
         <path d="M128 60 A38 38 0 0 1 90 98" fill="none" stroke="#ffb347" strokeWidth="8" />
-        <path d="M90 98 A38 38 0 0 1 52 60" fill="none" stroke="#b8abff" strokeWidth="8" />
+        <path d="M90 98 A38 38 0 0 1 52 60" fill="none" stroke="#8cc4ff" strokeWidth="8" />
         <path d="M52 60 A38 38 0 0 1 90 22" fill="none" stroke="#ff5470" strokeWidth="8" />
         <circle cx="90" cy="60" r="18" fill="#0f1115" stroke="#fff" strokeWidth="1.5" />
         <text x="90" y="64" textAnchor="middle" fill="#ffb347" fontSize="10.5" fontWeight="900">
@@ -252,7 +252,7 @@ export const GAME_COVERS: Record<GameId, GameCoverStyle> = {
         {[
           { cx: 52, cy: 62, c: '#2ee6a6', s: 18 },
           { cx: 90, cy: 52, c: '#38bdf8', s: 26 },
-          { cx: 128, cy: 64, c: '#c084fc', s: 18 },
+          { cx: 128, cy: 64, c: '#84c2fc', s: 18 },
         ].map((g, i) => (
           <g key={i}>
             <polygon
@@ -417,13 +417,13 @@ export const GAME_COVERS: Record<GameId, GameCoverStyle> = {
     ),
   },
   cases: {
-    gradient: 'linear-gradient(145deg, #1d003a 0%, #4b1584 60%, #100022 100%)',
+    gradient: 'linear-gradient(145deg, #0b1c3d 0%, #1a3f86 60%, #050f24 100%)',
     accent: '#ffb347',
     maxMult: '10,000×',
     art: (
       <svg viewBox="0 0 180 120" className="cover-svg" aria-hidden="true">
         <polygon points="56,42 90,14 124,42" fill="#ffb347" fillOpacity="0.22" />
-        <rect x="48" y="42" width="84" height="52" rx="9" fill="#2b124d" stroke="#ffb347" strokeWidth="2" />
+        <rect x="48" y="42" width="84" height="52" rx="9" fill="#12314d" stroke="#ffb347" strokeWidth="2" />
         <path d="M74 42 L74 34 L106 34 L106 42" fill="none" stroke="#ffb347" strokeWidth="3" />
         <rect x="82" y="59" width="16" height="12" rx="3" fill="#ffb347" />
       </svg>

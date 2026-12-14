@@ -42,12 +42,12 @@ export const GameInfoModal: React.FC = () => {
         <table className="hotkey-table">
           <tbody>
             <tr><td><span className="kbd">Space</span></td><td>Place Bet / Start or Stop Auto &amp; Strategy</td></tr>
-            <tr><td><span className="kbd">S</span></td><td>Double Bet (2×)</td></tr>
-            <tr><td><span className="kbd">A</span></td><td>Halve Bet (½)</td></tr>
-            <tr><td><span className="kbd">D</span></td><td>Zero Bet (0.00)</td></tr>
+            <tr><td><span className="kbd">S</span></td><td>Double bet (2×)</td></tr>
+            <tr><td><span className="kbd">A</span></td><td>Halve bet (½)</td></tr>
+            <tr><td><span className="kbd">D</span></td><td>Zero bet (0.00)</td></tr>
             <tr><td><span className="kbd">Q</span></td><td>Switch Roll Over / Roll Under</td></tr>
-            <tr><td><span className="kbd">W</span></td><td>Raise Win Chance (+1%)</td></tr>
-            <tr><td><span className="kbd">E</span></td><td>Lower Win Chance (-1%)</td></tr>
+            <tr><td><span className="kbd">W</span></td><td>Raise win chance (+1%)</td></tr>
+            <tr><td><span className="kbd">E</span></td><td>Lower win chance (-1%)</td></tr>
           </tbody>
         </table>
       </div>

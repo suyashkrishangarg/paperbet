@@ -79,7 +79,7 @@ export const LiveStatsPanel: React.FC<LiveStatsPanelProps> = ({ betsPerSec = nul
       <div className="ls-header" onMouseDown={startDrag}>
         <div className="ls-title">
           <BarChart2 size={15} style={{ color: 'var(--green)' }} />
-          <span>Live Stats</span>
+          <span>Live stats</span>
           {betsPerSec !== null && betsPerSec > 0 && (
             <span className="ls-bps-pill">
               {betsPerSec >= 100
@@ -95,8 +95,8 @@ export const LiveStatsPanel: React.FC<LiveStatsPanelProps> = ({ betsPerSec = nul
             value={ls.filter}
             onChange={(e) => setLiveStatsUI({ filter: e.target.value as 'all' | 'run' })}
           >
-            <option value="all">All Session</option>
-            <option value="run">Current Run</option>
+            <option value="all">All session</option>
+            <option value="run">Current run</option>
           </select>
           <button
             type="button"
@@ -109,10 +109,10 @@ export const LiveStatsPanel: React.FC<LiveStatsPanelProps> = ({ betsPerSec = nul
           >
             <Pin size={13} />
           </button>
-          <button type="button" className="ls-icon-btn" title="Reset Live Stats" onClick={resetLiveStats}>
+          <button type="button" className="ls-icon-btn" title="Reset live stats" onClick={resetLiveStats}>
             <RotateCcw size={13} />
           </button>
-          <button type="button" className="ls-icon-btn" title="Hide Live Stats" onClick={() => setLiveStatsUI({ open: false })}>
+          <button type="button" className="ls-icon-btn" title="Hide live stats" onClick={() => setLiveStatsUI({ open: false })}>
             <X size={13} />
           </button>
         </div>
@@ -133,7 +133,7 @@ export const LiveStatsPanel: React.FC<LiveStatsPanelProps> = ({ betsPerSec = nul
             <span className="ls-metric-val">{formatINR(wagered, sym)}</span>
           </div>
           <div className="ls-metric-card">
-            <span className="ls-metric-label">Total Bets</span>
+            <span className="ls-metric-label">Total bets</span>
             <span className="ls-metric-val">{bets.toLocaleString('en-IN')}</span>
           </div>
           <div className="ls-metric-card">
@@ -144,25 +144,25 @@ export const LiveStatsPanel: React.FC<LiveStatsPanelProps> = ({ betsPerSec = nul
             </span>
           </div>
           <div className="ls-metric-card">
-            <span className="ls-metric-label">Win Rate</span>
+            <span className="ls-metric-label">Win rate</span>
             <span className="ls-metric-val">{bets > 0 ? `${((wins / bets) * 100).toFixed(2)}%` : '0.0%'}</span>
           </div>
           <div className="ls-metric-card">
-            <span className="ls-metric-label">Current Streak</span>
+            <span className="ls-metric-label">Current streak</span>
             <span className={`ls-metric-val ${curW > 0 ? 'pos' : curL > 0 ? 'neg' : ''}`}>
               {curW > 0 ? `${curW} Win${curW === 1 ? '' : 's'}` : curL > 0 ? `${curL} Loss${curL === 1 ? '' : 'es'}` : '—'}
             </span>
           </div>
           <div className="ls-metric-card">
-            <span className="ls-metric-label">Highest Win Streak</span>
+            <span className="ls-metric-label">Highest win streak</span>
             <span className="ls-metric-val pos">{maxW} Win{maxW === 1 ? '' : 's'}</span>
           </div>
           <div className="ls-metric-card">
-            <span className="ls-metric-label">Highest Loss Streak</span>
+            <span className="ls-metric-label">Highest loss streak</span>
             <span className="ls-metric-val neg">{maxL} Loss{maxL === 1 ? '' : 'es'}</span>
           </div>
           <div className="ls-metric-card">
-            <span className="ls-metric-label">Highest Bet</span>
+            <span className="ls-metric-label">Highest bet</span>
             <span className="ls-metric-val">{formatINR(highBet, sym)}</span>
           </div>
           <div className="ls-metric-card">

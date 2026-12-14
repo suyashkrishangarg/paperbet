@@ -2,6 +2,7 @@ import { plainClick, slugOf } from '../../seo';
 import { AdSlot } from '../../ads/AdSlot';
 import {
   Activity,
+  ArrowRight,
   Clock,
   Crown,
   Gift,
@@ -99,17 +100,17 @@ export const HomeLobby: React.FC = () => {
         <div className="hero-main-card">
           <div className="hero-eyebrow">
             <ShieldCheck size={14} />
-            <span>Paper money · Provably fair · Free</span>
+            <span>Paper money, provably fair, free to use</span>
           </div>
 
           <h1 className="hero-title">
             {currentUser ? (
               <>
-                Welcome back, <span className="hero-accent">{currentUser.username}</span>
+                Welcome back, {currentUser.username}. <span className="hero-accent">Pick up where you left off.</span>
               </>
             ) : (
               <>
-                Test betting strategies <span className="hero-accent">without risking real money.</span>
+                Test betting strategies. <span className="hero-accent">Risk no real money.</span>
               </>
             )}
           </h1>
@@ -126,10 +127,10 @@ export const HomeLobby: React.FC = () => {
             <button type="button" className="sec-btn hero-cta" onClick={() => openBacktestModal(true)}>
               <Activity size={15} /> Backtest a strategy
             </button>
-            <button type="button" className="sec-btn hero-cta ghost" onClick={() => openStrategyModal(null)}>
-              <Plus size={15} /> Build a strategy
-            </button>
           </div>
+          <button type="button" className="hero-link" onClick={() => openStrategyModal(null)}>
+            Or build a strategy from scratch <ArrowRight size={14} />
+          </button>
 
           <ul className="hero-points">
             <li><Zap size={13} /> Same RNG maths as the real games</li>
@@ -194,14 +195,14 @@ export const HomeLobby: React.FC = () => {
       <section className="home-section">
         <div className="home-section-head">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800 }}>Games ({filteredGames.length})</h2>
+            <h2 className="home-h2">Games <span className="home-count">{filteredGames.length}</span></h2>
             <div className="log-filter-pills">
               {([
-                ['all', 'All Games'],
+                ['all', 'All'],
                 ['originals', 'Originals'],
-                ['cards', 'Cards & Table'],
+                ['cards', 'Cards & table'],
                 ['arcade', 'Arcade'],
-                ['favorites', `Favorites ★ (${favoriteGames.length})`],
+                ['favorites', `Favourites${favoriteGames.length ? ` (${favoriteGames.length})` : ''}`],
               ] as const).map(([k, lbl]) => (
                 <button
                   key={k}
@@ -234,10 +235,11 @@ export const HomeLobby: React.FC = () => {
                 <button
                   type="button"
                   className="game-cover-fav"
-                  title={isFav ? 'Remove from favorites' : 'Add to favorites'}
+                  title={isFav ? 'Remove from favourites' : 'Add to favourites'}
+                aria-label={isFav ? `Remove ${g.name} from favourites` : `Add ${g.name} to favourites`}
                   onClick={() => toggleFavoriteGame(g.id)}
                 >
-                  <Star size={13} fill={isFav ? '#ffb347' : 'none'} style={{ color: isFav ? '#ffb347' : '#d2d4da' }} />
+                  <Star size={14} fill={isFav ? '#ffbe4d' : 'none'} style={{ color: isFav ? '#ffbe4d' : '#d2d4da' }} />
                 </button>
 
                 <a
@@ -251,7 +253,6 @@ export const HomeLobby: React.FC = () => {
                   }}
                 >
                   <div className="game-cover-art" style={{ background: art.gradient }}>
-                    <span className="game-cover-rtp">{g.rtpLabel.replace(' RTP', '')}</span>
                     {art.art}
                     <div className="game-cover-play">
                       <Play size={14} fill="currentColor" /> Play
@@ -260,9 +261,9 @@ export const HomeLobby: React.FC = () => {
                   <div className="game-cover-info">
                     <div className="game-cover-title-row">
                       <b>{g.name}</b>
-                      <span className="game-max-tag">{art.maxMult}</span>
+                      <span className="game-max-tag">{g.rtpLabel.replace(' RTP', '')}</span>
                     </div>
-                    <span>{g.tagline}</span>
+                    <span>Up to {art.maxMult.replace(/^max\s*/i, '')}</span>
                   </div>
                 </a>
               </div>
@@ -275,22 +276,22 @@ export const HomeLobby: React.FC = () => {
       <section className="home-section">
         <div className="home-section-head">
           <div>
-            <h2 style={{ fontSize: 16, fontWeight: 800 }}>Your strategies ({strategies.length})</h2>
+            <h2 className="home-h2">Your strategies <span className="home-count">{strategies.length}</span></h2>
             <small className="hint">Strategies work on all 18 games. Build rules, run them on autopilot, then backtest them across many seeds.</small>
           </div>
           <div className="btn-row">
             <button type="button" className="sec-btn sm accent" onClick={() => openStrategyModal(null)}>
-              <Plus size={13} /> New Strategy
+              <Plus size={13} /> New strategy
             </button>
             <button type="button" className="sec-btn sm" onClick={() => openBacktestModal(true)}>
-              <Activity size={13} /> Batch Backtest
+              <Activity size={13} /> Batch backtest
             </button>
           </div>
         </div>
         {strategies.length === 0 ? (
           <div className="home-strat-card" style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <div style={{ fontWeight: 800, fontSize: 14, color: '#fff' }}>No strategies yet</div>
+              <div className="home-strat-name">No strategies yet</div>
               <div className="hint" style={{ marginTop: 4 }}>
                 Create rules for win and loss streaks, bet sizing and stops, or start from Martingale, Paroli or D'Alembert in the builder.
               </div>
@@ -309,7 +310,7 @@ export const HomeLobby: React.FC = () => {
             {strategies.map((st) => (
               <div key={st.id} className="home-strat-card">
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: 13.5, color: '#fff' }}>{st.name}</div>
+                  <div className="home-strat-name">{st.name}</div>
                   <div className="hint" style={{ marginTop: 4 }}>
                     Base {formatINR(st.defaults.betAmount, sym)} · {st.defaults.multiplier}× · {st.conditions.length} rules
                   </div>
@@ -323,7 +324,7 @@ export const HomeLobby: React.FC = () => {
                       launchGame('dice');
                     }}
                   >
-                    Run in Dice
+                    Run in dice
                   </button>
                   <button
                     type="button"

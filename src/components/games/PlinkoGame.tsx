@@ -47,7 +47,7 @@ export const PlinkoGame: React.FC = () => {
           const x = xFor(rf, rights) + (xFor(rf + 1, rights + b.directions[rf]) - xFor(rf, rights)) * frac;
           const y = topY + exact * rowGap - Math.sin(frac * Math.PI) * 5 - 6;
           ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2);
-          ctx.fillStyle = '#9a86ff'; ctx.shadowColor = 'rgba(123, 97, 255, 0.8)'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+          ctx.fillStyle = '#f4f5f7'; ctx.shadowColor = 'rgba(46, 230, 166, 0.7)'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
         }
       }
       raf = requestAnimationFrame(draw);
