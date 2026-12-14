@@ -104,7 +104,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ runner, settings, manual, 
             const pctKey = k === 'Win' ? 'onWinPct' : 'onLossPct';
             return (
               <div className="field-group" key={k}>
-                <div className="field-header"><span>On {k}</span></div>
+                <div className="field-header"><span>On {k.toLowerCase()}</span></div>
                 <div className="strategy-row">
                   <Toggle value={auto[modeKey]} disabled={running} onChange={(v) => setAuto({ [modeKey]: v } as never)} />
                   <div className="input-box">
@@ -135,27 +135,38 @@ export const GamePanel: React.FC<GamePanelProps> = ({ runner, settings, manual, 
         </>
       )}
 
-      {mode === 'strategy' && (
+      {mode === 'strategy' && strategies.length === 0 && (
+        <div className="strat-empty">
+          <b>No strategy yet</b>
+          <span>Start from Martingale, Paroli or D'Alembert, or import one an AI wrote from a video.</span>
+          <div className="btn-row">
+            <button type="button" className="sec-btn sm accent" onClick={() => openStrategyModal(null)}>New strategy</button>
+            <button type="button" className="sec-btn sm" onClick={() => showShare('import')}>Import</button>
+          </div>
+        </div>
+      )}
+
+      {mode === 'strategy' && strategies.length > 0 && (
         <>
           <div className="field-group">
             <div className="field-header"><span>Strategy</span><span className="dim">{strategies.length} saved</span></div>
             <div className="input-box">
               <select
                 value={strat?.id ?? ''}
-                disabled={running || strategies.length === 0}
+                disabled={running}
                 onChange={(e) => {
                   setActiveStrategyId(e.target.value);
                   const found = strategies.find((x) => x.id === e.target.value);
                   if (found) runner.applyStrategy(found);
                 }}
               >
-                {strategies.length === 0 ? <option value="">No strategies yet: click + New</option> : strategies.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                {strategies.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
           </div>
 
           <div className="strat-btn-grid">
-            <button type="button" className="sec-btn sm accent" disabled={running} onClick={() => openStrategyModal(null)}>+ New</button>
+            <button type="button" className="sec-btn sm" disabled={running} onClick={() => openStrategyModal(null)}>New</button>
             <button type="button" className="sec-btn sm" disabled={running || !strat} onClick={() => strat && openStrategyModal(strat.id)}>Edit</button>
             <button type="button" className="sec-btn sm" onClick={() => showShare(strat ? 'share' : 'import')}>Import / share</button>
           </div>
@@ -169,7 +180,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ runner, settings, manual, 
 
           <div className="strat-preview">
             {!strat ? (
-              <div className="hint">Build one with + New, or import one (even from a video, with AI) via Import / share.</div>
+              <div className="hint">Pick a strategy above.</div>
             ) : strat.conditions.length === 0 ? (
               <div className="hint">No rules: flat betting.</div>
             ) : (
@@ -193,13 +204,15 @@ export const GamePanel: React.FC<GamePanelProps> = ({ runner, settings, manual, 
 
       {mode !== 'manual' && <AutoVaultCard />}
 
-      {mode === 'manual' && manual ? (
-        manual
-      ) : (
-        <button type="button" className={`primary-btn ${running ? 'stop' : ''}`} onClick={primary}>
-          {running ? (runner.runType === 'strategy' ? 'Stop strategy' : 'Stop autobet') : mode === 'manual' ? 'Bet' : mode === 'auto' ? 'Start autobet' : 'Start strategy'}
-        </button>
-      )}
+      <div className="main-action">
+        {mode === 'manual' && manual ? (
+          manual
+        ) : (
+          <button type="button" className={`primary-btn ${running ? 'stop' : ''}`} onClick={primary}>
+            {running ? (runner.runType === 'strategy' ? 'Stop strategy' : 'Stop autobet') : mode === 'manual' ? 'Bet' : mode === 'auto' ? 'Start autobet' : 'Start strategy'}
+          </button>
+        )}
+      </div>
 
       <SpeedPills />
 

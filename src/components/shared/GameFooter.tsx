@@ -99,7 +99,7 @@ export const GameFooter: React.FC = () => {
           style={{ left: popPos.left, bottom: popPos.bottom }}
         >
           <label className="setting-row">
-            <span>🔊 Sound Effects</span>
+            <span>Sound<small>Win, loss and cash-out sounds</small></span>
             <input
               type="checkbox"
               checked={settings.sound}
@@ -107,7 +107,7 @@ export const GameFooter: React.FC = () => {
             />
           </label>
           <label className="setting-row">
-            <span>⚡ Instant Bet</span>
+            <span>Instant bets<small>Skip the result animation</small></span>
             <input
               type="checkbox"
               checked={settings.instant}
@@ -120,7 +120,7 @@ export const GameFooter: React.FC = () => {
             />
           </label>
           <label className="setting-row">
-            <span>🚀 Ultra Fast-Sim (50 bets/tick)</span>
+            <span>Fast simulation<small>50 bets per tick on auto</small></span>
             <input
               type="checkbox"
               checked={settings.ultraFast}
@@ -133,7 +133,7 @@ export const GameFooter: React.FC = () => {
             />
           </label>
           <label className="setting-row">
-            <span>🎞️ Animations</span>
+            <span>Animations</span>
             <input
               type="checkbox"
               checked={settings.animations}
@@ -141,7 +141,7 @@ export const GameFooter: React.FC = () => {
             />
           </label>
           <label className="setting-row">
-            <span>💰 Max Bet Button</span>
+            <span>Max bet button</span>
             <input
               type="checkbox"
               checked={settings.showMaxBet}
@@ -149,14 +149,14 @@ export const GameFooter: React.FC = () => {
             />
           </label>
           <label className="setting-row">
-            <span>⌨️ Dice Hotkeys</span>
+            <span>Dice hotkeys<small>Space bets, A and S halve or double</small></span>
             <input
               type="checkbox"
               checked={settings.hotkeys}
               onChange={(e) => updateSettings({ hotkeys: e.target.checked })}
             />
           </label>
-          <div className="field-group" style={{ paddingTop: 6, borderTop: '1px solid var(--border)' }}>
+          <div className="field-group settings-sep">
             <div className="field-header"><span>Max bet cap ({settings.currencySymbol}, 0 = off)</span></div>
             <div className="input-box">
               <span className="input-prefix">{settings.currencySymbol}</span>
@@ -181,7 +181,7 @@ export const GameFooter: React.FC = () => {
                 openGameInfoModal(true);
               }}
             >
-              Hotkeys &amp; Info
+              Hotkeys &amp; info
             </button>
             <button
               type="button"
@@ -193,7 +193,7 @@ export const GameFooter: React.FC = () => {
                 }
               }}
             >
-              Reset Session
+              Reset session
             </button>
           </div>
           <button

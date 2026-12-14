@@ -21,6 +21,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { FAUCET_COOLDOWN_MS, useSimulatorStore } from '../../store/useSimulatorStore';
 import { GAME_COVERS } from './GameCovers';
 import { LiveBetsFeed } from './LiveBetsFeed';
+import { OnboardingCard } from './OnboardingCard';
 import { SeoContent } from './SeoContent';
 
 export const HomeLobby: React.FC = () => {
@@ -178,31 +179,29 @@ export const HomeLobby: React.FC = () => {
             </button>
           </div>
 
-          <div className="hwc-row column">
-            <div className="hwc-row-head">
-              <div className="hwc-row-title"><Crown size={13} style={{ color: vip.current.color }} /> {vip.current.name}</div>
-              <span className="hwc-row-sub">
-                {vip.next ? `${formatCompactINR(vip.remaining, sym)} to ${vip.next.name}` : 'Top rank'}
-              </span>
-            </div>
-            <div className="vip-bar-track">
-              <div className="vip-bar-fill" style={{ width: `${Math.max(2, vip.progressPct)}%`, background: vip.current.color }} />
-            </div>
-          </div>
-
           <div className="hwc-stats">
             <div><span>Bets</span><b>{ls.bets.toLocaleString('en-IN')}</b></div>
             <div><span>Profit</span><b className={ls.profit > 0 ? 'pos' : ls.profit < 0 ? 'neg' : ''}>{ls.profit > 0 ? '+' : ''}{formatCompactINR(ls.profit, sym)}</b></div>
             <div><span>Win rate</span><b>{winRate}%</b></div>
           </div>
 
+          <div className="hwc-rank" title={vip.next ? `Wager ${formatCompactINR(vip.remaining, sym)} more to reach ${vip.next.name}` : 'Top rank'}>
+            <div className="hwc-rank-line">
+              <span><Crown size={13} style={{ color: vip.current.color }} /> {vip.current.name}</span>
+              <span>{vip.next ? `${formatCompactINR(vip.remaining, sym)} to ${vip.next.name}` : 'Top rank'}</span>
+            </div>
+            <div className="hwc-rank-track"><div style={{ width: `${Math.max(2, vip.progressPct)}%`, background: vip.current.color }} /></div>
+          </div>
+
           {!currentUser && (
-            <button type="button" className="sec-btn sm hwc-signin" onClick={() => openAccountModal(true)}>
-              <UserCheck size={13} /> Sign in to save progress
+            <button type="button" className="hero-link hwc-signin-link" onClick={() => openAccountModal(true)}>
+              <UserCheck size={14} /> Sign in to save progress
             </button>
           )}
         </aside>
       </section>
+
+      <OnboardingCard />
 
       <AdSlot placement="lobby-top" />
 

@@ -19,8 +19,8 @@ export const GameInfoModal: React.FC = () => {
     >
       <div className="modal" style={{ maxWidth: 560 }}>
         <div className="modal-header">
-          <h2>{meta.name} — Rules, Fairness &amp; Hotkeys</h2>
-          <button type="button" className="close-btn" onClick={() => openGameInfoModal(false)}>
+          <h2>{meta.name}: rules and hotkeys</h2>
+          <button type="button" className="close-btn" aria-label="Close" onClick={() => openGameInfoModal(false)}>
             &times;
           </button>
         </div>
@@ -31,21 +31,21 @@ export const GameInfoModal: React.FC = () => {
           </p>
           <br />
           <p>
-            <b>Provably Fair Engine:</b> All 18 games use Stake’s deterministic{' '}
+            <b>Provably fair:</b> All 18 games use Stake’s deterministic{' '}
             <code>HMAC-SHA256(serverSeed, clientSeed:nonce:cursor)</code> byte generator (and Crash uses the backward
             SHA-256 hash chain + 2⁵² curve). Paper money only — built for strategy research and simulation.
           </p>
           <br />
-          <p><b>Dice Hotkeys (enable in ⚙️ Settings):</b></p>
+          <p><b>Dice hotkeys (turn on in settings):</b></p>
         </div>
 
         <table className="hotkey-table">
           <tbody>
-            <tr><td><span className="kbd">Space</span></td><td>Place Bet / Start or Stop Auto &amp; Strategy</td></tr>
+            <tr><td><span className="kbd">Space</span></td><td>Place a bet, or start and stop auto</td></tr>
             <tr><td><span className="kbd">S</span></td><td>Double bet (2×)</td></tr>
             <tr><td><span className="kbd">A</span></td><td>Halve bet (½)</td></tr>
             <tr><td><span className="kbd">D</span></td><td>Zero bet (0.00)</td></tr>
-            <tr><td><span className="kbd">Q</span></td><td>Switch Roll Over / Roll Under</td></tr>
+            <tr><td><span className="kbd">Q</span></td><td>Switch roll over and roll under</td></tr>
             <tr><td><span className="kbd">W</span></td><td>Raise win chance (+1%)</td></tr>
             <tr><td><span className="kbd">E</span></td><td>Lower win chance (-1%)</td></tr>
           </tbody>

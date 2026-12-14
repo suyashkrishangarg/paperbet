@@ -80,9 +80,9 @@ export const AccountModal: React.FC = () => {
         <div className="modal-header">
           <h2>
             <User size={18} />
-            {currentUser ? `Account: ${currentUser.username}` : 'Player account (save progress)'}
+            {currentUser ? `Account: ${currentUser.username}` : 'Save your progress'}
           </h2>
-          <button type="button" className="close-btn" onClick={() => openAccountModal(false)}>
+          <button type="button" className="close-btn" aria-label="Close" onClick={() => openAccountModal(false)}>
             &times;
           </button>
         </div>
@@ -91,7 +91,7 @@ export const AccountModal: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="vault-summary-grid">
               <div className="vault-stat-box">
-                <small>Wallet + Vault</small>
+                <small>Wallet + vault</small>
                 <b style={{ color: 'var(--green)' }}>{formatINR(balance + vaultBalance, sym)}</b>
               </div>
               <div className="vault-stat-box">
@@ -112,10 +112,10 @@ export const AccountModal: React.FC = () => {
 
             <div className="btn-row">
               <button type="button" className="sec-btn accent" onClick={handleDownloadBackup}>
-                <Download size={14} /> Export Backup JSON
+                <Download size={14} /> Export backup
               </button>
               <label className="sec-btn" style={{ cursor: 'pointer' }}>
-                <Upload size={14} /> Import Backup
+                <Upload size={14} /> Import backup
                 <input
                   type="file"
                   accept=".json"
@@ -145,7 +145,7 @@ export const AccountModal: React.FC = () => {
                   setFeedback({ text: 'Signed out. Progress safely stored for next login.', isErr: false });
                 }}
               >
-                <LogOut size={14} /> Sign Out
+                <LogOut size={14} /> Sign out
               </button>
             </div>
           </div>
@@ -160,7 +160,7 @@ export const AccountModal: React.FC = () => {
                   setFeedback(null);
                 }}
               >
-                Create Account
+                Create account
               </button>
               <button
                 type="button"
@@ -170,7 +170,7 @@ export const AccountModal: React.FC = () => {
                   setFeedback(null);
                 }}
               >
-                Sign In ({accounts.length})
+                Sign in ({accounts.length})
               </button>
             </div>
 
@@ -190,7 +190,7 @@ export const AccountModal: React.FC = () => {
                   </div>
                 </div>
                 <div className="field-group">
-                  <div className="field-header"><span>Email (Optional)</span></div>
+                  <div className="field-header"><span>Email (optional)</span></div>
                   <div className="input-box">
                     <input
                       type="email"
@@ -201,7 +201,7 @@ export const AccountModal: React.FC = () => {
                   </div>
                 </div>
                 <div className="field-group">
-                  <div className="field-header"><span>Password (SHA-256 salted locally)</span></div>
+                  <div className="field-header"><span>Password</span></div>
                   <div className="input-box">
                     <input
                       type="password"
@@ -214,11 +214,11 @@ export const AccountModal: React.FC = () => {
                   </div>
                 </div>
                 <label className="av-check-row">
-                  <span>Keep current guest wallet &amp; strategies</span>
+                  <span>Keep my current wallet and strategies</span>
                   <input type="checkbox" checked={keepGuest} onChange={(e) => setKeepGuest(e.target.checked)} />
                 </label>
                 <button type="submit" className="primary-btn">
-                  Create Account &amp; Save Progress
+                  Create account
                 </button>
               </form>
             ) : (
@@ -248,7 +248,7 @@ export const AccountModal: React.FC = () => {
                   </div>
                 </div>
                 <button type="submit" className="primary-btn">
-                  Sign In &amp; Load Progress
+                  Sign in
                 </button>
               </form>
             )}

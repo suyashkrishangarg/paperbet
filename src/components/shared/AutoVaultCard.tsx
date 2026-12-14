@@ -9,7 +9,7 @@ export const AutoVaultCard: React.FC = () => {
   const setAutoVault = useSimulatorStore((s) => s.setAutoVault);
   const setAutoReload = useSimulatorStore((s) => s.setAutoReload);
   const sym = useSimulatorStore((s) => s.settings.currencySymbol);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
 
   let statusText = 'Off';
   let statusColor = 'var(--text-muted)';
@@ -20,7 +20,7 @@ export const AutoVaultCard: React.FC = () => {
     statusText = `Balance ≥ ${formatINR(autoVault.threshold, sym)}`;
     statusColor = '#8cc4ff';
   } else if (autoReload.enabled) {
-    statusText = 'Reload ON';
+    statusText = 'Reload on';
     statusColor = '#7ff2c8';
   }
 
@@ -29,14 +29,23 @@ export const AutoVaultCard: React.FC = () => {
       <div
         className="autovault-head"
         onClick={() => setCollapsed((c) => !c)}
-        title="Click to expand/collapse Auto-Vault"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setCollapsed((c) => !c);
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-expanded={!collapsed}
+        title={collapsed ? 'Show vault and reload settings' : 'Hide vault and reload settings'}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <Lock size={14} />
-          <span>Auto-Vault &amp; Reload</span>
+          <span>Vault and reload</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 11, color: statusColor }}>{statusText}</span>
+          <span className="autovault-status" style={{ color: statusColor }}>{statusText}</span>
           <ChevronDown
             size={14}
             style={{
@@ -51,15 +60,15 @@ export const AutoVaultCard: React.FC = () => {
       {!collapsed && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div className="field-group">
-            <div className="field-header"><span>Auto-Deposit (Wallet → Vault)</span></div>
+            <div className="field-header"><span>Move winnings to the vault</span></div>
             <div className="input-box">
               <select
                 value={autoVault.mode}
                 onChange={(e) => setAutoVault({ mode: e.target.value as 'off' | 'profit' | 'balance' })}
               >
                 <option value="off">Off</option>
-                <option value="profit">Auto-Vault on Profit ({sym})</option>
-                <option value="balance">Auto-Vault on Balance ({sym})</option>
+                <option value="profit">When profit reaches an amount</option>
+                <option value="balance">When balance reaches an amount</option>
               </select>
             </div>
           </div>
@@ -68,7 +77,7 @@ export const AutoVaultCard: React.FC = () => {
             <div className="autovault-grid">
               <div className="field-group">
                 <div className="field-header">
-                  <span>{autoVault.mode === 'profit' ? 'When Profit ≥' : 'When Balance ≥'}</span>
+                  <span>{autoVault.mode === 'profit' ? 'When profit ≥' : 'When balance ≥'}</span>
                 </div>
                 <div className="input-box">
                   <span className="input-prefix">{sym}</span>
@@ -83,7 +92,7 @@ export const AutoVaultCard: React.FC = () => {
               </div>
               <div className="field-group">
                 <div className="field-header">
-                  <span>{autoVault.mode === 'profit' ? 'Vault (0=Profit)' : 'Vault (0=Excess)'}</span>
+                  <span>{autoVault.mode === 'profit' ? 'Amount (0 = all profit)' : 'Amount (0 = the excess)'}</span>
                 </div>
                 <div className="input-box">
                   <span className="input-prefix">{sym}</span>
@@ -99,10 +108,10 @@ export const AutoVaultCard: React.FC = () => {
             </div>
           )}
 
-          <hr style={{ border: 'none', borderTop: '1px solid #2f323e', margin: '2px 0' }} />
+          <hr className="autovault-sep" />
 
           <label className="av-check-row">
-            <span>Auto-Withdraw &amp; Restart on Bust</span>
+            <span>Reload from the vault when busted</span>
             <input
               type="checkbox"
               checked={autoReload.enabled}
@@ -113,7 +122,7 @@ export const AutoVaultCard: React.FC = () => {
           {autoReload.enabled && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div className="field-group">
-                <div className="field-header"><span>Reload balance ({sym}, 0 = start bal)</span></div>
+                <div className="field-header"><span>Reload to ({sym}, 0 = starting balance)</span></div>
                 <div className="input-box">
                   <span className="input-prefix">{sym}</span>
                   <input

@@ -33,6 +33,7 @@ import { RiskCalcModal } from './components/modals/RiskCalcModal';
 import { StrategyModal } from './components/modals/StrategyModal';
 import { StrategyShareModal } from './components/strategy/StrategyShareModal';
 import { useStrategyShare } from './components/strategy/shareStore';
+import { usePremium } from './premium/usePremium';
 import { WalletModal } from './components/modals/WalletModal';
 import { useSimulatorStore } from './store/useSimulatorStore';
 
@@ -55,6 +56,7 @@ export default function App() {
         if (st.gameInfoModalOpen) st.openGameInfoModal(false);
         if (st.accountModalOpen) st.openAccountModal(false);
         useStrategyShare.getState().close();
+        usePremium.getState().closePaywall();
         setMobileMenuOpen(false);
       }
     };

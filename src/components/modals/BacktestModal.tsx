@@ -385,7 +385,7 @@ export const BacktestModal: React.FC = () => {
     >
       <div className="modal" style={{ maxWidth: 1060 }}>
         <div className="modal-header">
-          <h2>Strategy backtest lab (dry run)</h2>
+          <h2>Backtest lab</h2>
           <button
             type="button"
             className="close-btn"
@@ -642,11 +642,11 @@ export const BacktestModal: React.FC = () => {
                       <th>Profitable</th>
                       <th>Avg profit</th>
                       <th>Median profit</th>
-                      <th>Best / Worst</th>
+                      <th>Best / worst</th>
                       <th>Avg vault</th>
                       <th>Avg wagered</th>
                       <th>Avg bets</th>
-                      <th>Worst DD</th>
+                      <th>Worst drawdown</th>
                       <th>Max W/L</th>
                       <th>Reloads</th>
                     </tr>
@@ -746,7 +746,7 @@ export const BacktestModal: React.FC = () => {
                         <th>Final net</th>
                         <th>Vault</th>
                         <th>Wagered</th>
-                        <th>Max DD</th>
+                        <th>Max drawdown</th>
                         <th>Max W/L</th>
                         <th>High bet</th>
                         <th>Action</th>
@@ -825,7 +825,7 @@ export const BacktestModal: React.FC = () => {
                 </div>
               </div>
               <div className="field-group">
-                <div className="field-header"><span>RNG Seed Source</span></div>
+                <div className="field-header"><span>Seed source</span></div>
                 <div className="input-box">
                   <select value={singleSeedMode} onChange={(e) => setSingleSeedMode(e.target.value as 'random' | 'active')}>
                     <option value="random">Fresh random seed</option>
@@ -852,10 +852,10 @@ export const BacktestModal: React.FC = () => {
               </div>
               <div className="vault-stat-box"><small>Total wagered</small><b>{singleRes ? formatINR(singleRes.wagered, sym) : '—'}</b></div>
               <div className="vault-stat-box"><small>Bets completed</small><b>{singleRes ? singleRes.betsDone : '—'}</b></div>
-              <div className="vault-stat-box"><small>Final Wallet / Vault</small><b>{singleRes ? singleRes.splitBal : '—'}</b></div>
-              <div className="vault-stat-box"><small>Peak / Max Drawdown</small><b>{singleRes ? singleRes.peakDd : '—'}</b></div>
+              <div className="vault-stat-box"><small>Final wallet / vault</small><b>{singleRes ? singleRes.splitBal : '—'}</b></div>
+              <div className="vault-stat-box"><small>Peak / max drawdown</small><b>{singleRes ? singleRes.peakDd : '—'}</b></div>
               <div className="vault-stat-box"><small>Max streak (W / L)</small><b>{singleRes ? singleRes.streaks : '—'}</b></div>
-              <div className="vault-stat-box"><small>Max Bet / Reloads</small><b>{singleRes ? singleRes.maxBetRel : '—'}</b></div>
+              <div className="vault-stat-box"><small>Max bet / reloads</small><b>{singleRes ? singleRes.maxBetRel : '—'}</b></div>
             </div>
 
             <div className="bt-chart-wrap">

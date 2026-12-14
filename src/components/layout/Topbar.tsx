@@ -120,7 +120,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileMenu }) => {
               <div className="curr-pop-head">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: 12.5 }}>
                   <Coins size={14} style={{ color: 'var(--green)' }} />
-                  <span>Select currency wallet</span>
+                  <span>Currency</span>
                 </div>
                 <div className="log-filter-pills">
                   {(['all', 'crypto', 'fiat'] as const).map((k) => (

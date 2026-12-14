@@ -95,8 +95,8 @@ export const FairnessModal: React.FC = () => {
     >
       <div className="modal">
         <div className="modal-header">
-          <h2>Fairness — Seeds &amp; Verify</h2>
-          <button type="button" className="close-btn" onClick={closeFairnessModal}>
+          <h2>Fairness</h2>
+          <button type="button" className="close-btn" aria-label="Close" onClick={closeFairnessModal}>
             &times;
           </button>
         </div>
@@ -114,7 +114,7 @@ export const FairnessModal: React.FC = () => {
             className={`modal-tab ${tab === 'verify' ? 'active' : ''}`}
             onClick={() => openFairnessModal('verify')}
           >
-            Verify / Load Stake Seed
+            Verify a bet
           </button>
         </div>
 
@@ -183,7 +183,7 @@ export const FairnessModal: React.FC = () => {
             <hr style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '4px 0' }} />
 
             <div className="field-group">
-              <div className="field-header"><span>New Client Seed (Rotate Seed Pair)</span></div>
+              <div className="field-header"><span>New client seed (starts a new pair)</span></div>
               <div className="input-box">
                 <input
                   type="text"
@@ -224,7 +224,7 @@ export const FairnessModal: React.FC = () => {
             {seeds.revealedServerSeed && (
               <div style={{ background: '#171920', padding: 10, borderRadius: 6, border: '1px solid var(--border)' }}>
                 <div className="hint" style={{ marginBottom: 4 }}>
-                  <b>Previous Unhashed Server Seed (Revealed):</b>
+                  <b>Previous server seed, now revealed:</b>
                 </div>
                 <div className="mono" style={{ wordBreak: 'break-all', color: 'var(--green)' }}>
                   {seeds.revealedServerSeed}
@@ -368,7 +368,7 @@ export const FairnessModal: React.FC = () => {
                         <th>Nonce</th>
                         <th>HMAC (first 4B)</th>
                         <th>Float</th>
-                        <th>Verified Outcome ({vGame.toUpperCase()})</th>
+                        <th>Verified outcome</th>
                       </tr>
                     </thead>
                     <tbody>

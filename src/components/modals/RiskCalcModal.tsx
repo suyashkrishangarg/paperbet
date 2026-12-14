@@ -66,8 +66,8 @@ export const RiskCalcModal: React.FC = () => {
     >
       <div className="modal" style={{ maxWidth: 640 }}>
         <div className="modal-header">
-          <h2>Risk &amp; Loss-Streak Calculator</h2>
-          <button type="button" className="close-btn" onClick={() => openRiskCalcModal(false)}>
+          <h2>Risk calculator</h2>
+          <button type="button" className="close-btn" aria-label="Close" onClick={() => openRiskCalcModal(false)}>
             &times;
           </button>
         </div>
@@ -82,7 +82,7 @@ export const RiskCalcModal: React.FC = () => {
             <b style={{ color: 'var(--amber)' }}>{foundBust ? formatINR(bustBet, sym) : '25+ safe'}</b>
           </div>
           <div className="vault-stat-box">
-            <small>Bust Chance in 1,000 Bets</small>
+            <small>Bust chance in 1,000 bets</small>
             <b>{maxSurv >= 25 ? '<0.01%' : `${Math.min(100, probBustIn1k).toFixed(2)}%`}</b>
           </div>
         </div>
@@ -110,7 +110,7 @@ export const RiskCalcModal: React.FC = () => {
             </div>
           </div>
           <div className="field-group">
-            <div className="field-header"><span>On-Loss Increase (%)</span></div>
+            <div className="field-header"><span>Increase on loss (%)</span></div>
             <div className="input-box">
               <input type="number" step="any" min="0" value={lossInc} onChange={(e) => setLossInc(e.target.value)} />
               <span className="input-suffix">%</span>

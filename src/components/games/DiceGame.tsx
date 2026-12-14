@@ -225,7 +225,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
       if (!autoReload.enabled || vaultBalance <= 1e-9 || targetBal < baseBet) {
         const msg = `Starting bet ${formatINR(baseBet, sym)} exceeds balance ${formatINR(balance, sym)}`;
         setStatus({ text: msg, tone: 'warn' });
-        setStopBanner({ tone: 'danger', title: 'Cannot Start — Insufficient Balance', detailHtml: msg });
+        setStopBanner({ tone: 'danger', title: 'Not enough balance to start', detailHtml: msg });
         return;
       }
     }
@@ -593,10 +593,88 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
           </>
         )}
 
-        {mode === 'strategy' && (
+        {mode === 'strategy' && strategies.length === 0 && (
+          <div className="strat-empty">
+            <b>No strategy yet</b>
+            <span>Start from Martingale, Paroli or D'Alembert, or import one an AI wrote from a video.</span>
+            <div className="btn-row">
+              <button type="button" className="sec-btn sm accent" onClick={() => openStrategyModal(null)}>New strategy</button>
+              <button type="button" className="sec-btn sm" onClick={() => showShare('import')}>Import</button>
+            </div>
+          </div>
+        )}
+
+        {mode === 'strategy' && strategies.length > 0 && (
           <>
             <div className="field-group">
-              <div className="field-header"><span>Number of bets (0 = ∞)</span></div>
+              <div className="field-header"><span>Strategy</span><span className="dim">{strategies.length} saved</span></div>
+              <div className="input-box">
+                <select
+                  value={activeStrat?.id ?? ''}
+                  disabled={running}
+                  onChange={(e) => {
+                    setActiveStrategyId(e.target.value);
+                    const found = strategies.find((x) => x.id === e.target.value);
+                    if (found) applyStratDefaults(found);
+                  }}
+                >
+                  {strategies.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="strat-btn-grid">
+              <button type="button" className="sec-btn sm" disabled={running} onClick={() => openStrategyModal(null)}>
+                New
+              </button>
+              <button
+                type="button"
+                className="sec-btn sm"
+                disabled={!activeStrat || running}
+                onClick={() => activeStrat && openStrategyModal(activeStrat.id)}
+              >
+                Edit
+              </button>
+              <button type="button" className="sec-btn sm" onClick={() => showShare(activeStrat ? 'share' : 'import')}>
+                Import / share
+              </button>
+            </div>
+
+            {activeStrat?.defaults && (
+              <div className="defaults-bar">
+                <span>
+                  Starts at{' '}
+                  <b>
+                    {formatINR(activeStrat.defaults.betAmount, sym)} · {activeStrat.defaults.multiplier}× ·{' '}
+                    {activeStrat.defaults.condition === 'below' ? 'under' : 'over'}
+                  </b>
+                </span>
+                <button type="button" className="sec-btn sm" onClick={() => applyStratDefaults(activeStrat)}>
+                  Apply
+                </button>
+              </div>
+            )}
+
+            <div className="strat-preview" aria-label="Strategy rules, checked top to bottom">
+              {!activeStrat ? (
+                <div className="hint">Pick a strategy above.</div>
+              ) : activeStrat.conditions.length === 0 ? (
+                <div className="hint">No rules: flat betting.</div>
+              ) : (
+                activeStrat.conditions.map((c, idx) => (
+                  <div key={idx} className="strat-rule-chip">
+                    {idx + 1}. {describeCondition(c, sym)}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="field-group">
+              <div className="field-header"><span>Number of bets</span><span className="dim">0 = ∞</span></div>
               <div className="input-box">
                 <input
                   type="number"
@@ -613,87 +691,12 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
                 </div>
               </div>
             </div>
-
-            <div className="field-group">
-              <div className="field-header"><span>Select strategy</span></div>
-              <div className="input-box">
-                <select
-                  value={activeStrat?.id ?? ''}
-                  disabled={running || strategies.length === 0}
-                  onChange={(e) => {
-                    setActiveStrategyId(e.target.value);
-                    const found = strategies.find((x) => x.id === e.target.value);
-                    if (found) applyStratDefaults(found);
-                  }}
-                >
-                  {strategies.length === 0 ? (
-                    <option value="">No custom strategies yet — click + New</option>
-                  ) : (
-                    strategies.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))
-                  )}
-                </select>
-              </div>
-            </div>
-
-            {activeStrat?.defaults && (
-              <div className="defaults-bar">
-                <span>
-                  Defaults:{' '}
-                  <b>
-                    {formatINR(activeStrat.defaults.betAmount, sym)} · {activeStrat.defaults.multiplier}× ·{' '}
-                    {activeStrat.defaults.condition === 'below' ? 'Under' : 'Over'}
-                  </b>
-                </span>
-                <button type="button" className="sec-btn sm" onClick={() => applyStratDefaults(activeStrat)}>
-                  Apply
-                </button>
-              </div>
-            )}
-
-            <div className="strat-btn-grid">
-              <button type="button" className="sec-btn sm accent" onClick={() => openStrategyModal(null)}>
-                + New
-              </button>
-              <button
-                type="button"
-                className="sec-btn sm"
-                disabled={!activeStrat}
-                onClick={() => activeStrat && openStrategyModal(activeStrat.id)}
-              >
-                Edit
-              </button>
-              <button type="button" className="sec-btn sm" onClick={() => showShare(activeStrat ? 'share' : 'import')}>
-                Import / share
-              </button>
-            </div>
-
-            <div className="field-group">
-              <div className="field-header">
-                <span>Active conditions (top → bottom)</span>
-              </div>
-              <div className="strat-preview">
-                {!activeStrat ? (
-                  <div className="hint">No strategy selected. Click &ldquo;+ New&rdquo; to build one, or use Import / share.</div>
-                ) : activeStrat.conditions.length === 0 ? (
-                  <div className="hint">No conditions — flat betting.</div>
-                ) : (
-                  activeStrat.conditions.map((c, idx) => (
-                    <div key={idx} className="strat-rule-chip">
-                      {idx + 1}. {describeCondition(c, sym)}
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
           </>
         )}
 
         {mode !== 'manual' && <AutoVaultCard />}
 
+        <div className="main-action">
         <button
           type="button"
           className={`primary-btn ${running ? 'stop' : ''}`}
@@ -713,6 +716,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
             ? 'Start autobet'
             : 'Start strategy'}
         </button>
+        </div>
 
         <SpeedPills />
 
@@ -734,7 +738,7 @@ export const DiceGame: React.FC<DiceGameProps> = ({ onBpsChange }) => {
               </b>
             </div>
             <div className="run-hud-item">
-              <span>Streak / Reloads</span>
+              <span>Streak / reloads</span>
               <b>
                 {runStats.winStreak > 0 ? `${runStats.winStreak}W` : runStats.lossStreak > 0 ? `${runStats.lossStreak}L` : '0'} ·{' '}
                 {runStats.reloads} rel

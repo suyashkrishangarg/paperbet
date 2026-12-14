@@ -57,9 +57,9 @@ export const WalletModal: React.FC = () => {
       <div className="modal" style={{ maxWidth: 520 }}>
         <div className="modal-header">
           <h2>
-            {curMeta.code} ({sym}) Wallet, Vault &amp; FX
+            {curMeta.code} wallet and vault
           </h2>
-          <button type="button" className="close-btn" onClick={() => openWalletModal(false)}>
+          <button type="button" className="close-btn" aria-label="Close" onClick={() => openWalletModal(false)}>
             &times;
           </button>
         </div>
@@ -85,7 +85,7 @@ export const WalletModal: React.FC = () => {
             className={`modal-tab ${tab === 'vault' ? 'active' : ''}`}
             onClick={() => setTab('vault')}
           >
-            Vault Deposit / Withdraw
+            Vault
           </button>
           <button
             type="button"
@@ -95,21 +95,21 @@ export const WalletModal: React.FC = () => {
               setTab('paper');
             }}
           >
-            {curMeta.code} Top-Up / Faucet
+            Top up
           </button>
           <button
             type="button"
             className={`modal-tab ${tab === 'swap' ? 'active' : ''}`}
             onClick={() => setTab('swap')}
           >
-            Currencies &amp; Swap
+            Currencies
           </button>
         </div>
 
         {tab === 'vault' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="field-group">
-              <div className="field-header"><span>Deposit from Wallet → Vault ({sym})</span></div>
+              <div className="field-header"><span>Move to vault ({sym})</span></div>
               <div className="input-box">
                 <span className="input-prefix">{sym}</span>
                 <input type="number" min="0" step="any" value={depVal} onChange={(e) => setDepVal(e.target.value)} />
@@ -132,7 +132,7 @@ export const WalletModal: React.FC = () => {
             </div>
 
             <div className="field-group">
-              <div className="field-header"><span>Withdraw from Vault → Wallet ({sym})</span></div>
+              <div className="field-header"><span>Move back to wallet ({sym})</span></div>
               <div className="input-box">
                 <span className="input-prefix">{sym}</span>
                 <input type="number" min="0" step="any" value={witVal} onChange={(e) => setWitVal(e.target.value)} />
@@ -173,7 +173,7 @@ export const WalletModal: React.FC = () => {
               }}
             >
               <div>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>Hourly Free {curMeta.code} Faucet</div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>Free hourly refill</div>
                 <div className="hint">
                   {faucetStatus ??
                     (lastFaucetClaimAt && Date.now() - lastFaucetClaimAt < 3600000
@@ -193,7 +193,7 @@ export const WalletModal: React.FC = () => {
                   }
                 }}
               >
-                + {formatINR(curMeta.faucetAmount, sym)} Faucet
+                Claim +{formatINR(curMeta.faucetAmount, sym)}
               </button>
             </div>
 
@@ -215,7 +215,7 @@ export const WalletModal: React.FC = () => {
                 </button>
               ))}
               <button type="button" className="sec-btn danger" onClick={resetVault}>
-                Reset Vault {sym}0
+                Empty the vault
               </button>
             </div>
             <div className="field-group">
@@ -263,7 +263,7 @@ export const WalletModal: React.FC = () => {
             </div>
 
             <div className="cond-card">
-              <div style={{ fontWeight: 700, fontSize: 13 }}>Instant FX / Crypto Swap</div>
+              <div style={{ fontWeight: 700, fontSize: 13 }}>Swap currencies</div>
               <div className="form-row-2">
                 <div className="field-group">
                   <div className="field-header"><span>From</span></div>
@@ -325,7 +325,7 @@ export const WalletModal: React.FC = () => {
                       setSwapMsg(ok ? `Swapped ${swapFrom} → ${swapTo}!` : 'Insufficient balance or invalid pair.');
                     }}
                   >
-                    Swap Now
+                    Swap
                   </button>
                 </div>
               </div>
