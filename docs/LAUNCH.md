@@ -159,3 +159,12 @@ Everything else stays free. The gates are in `src/premium/features.ts`.
 6. **Consistency:** two articles a week from Search Console's "queries" report. Once pages show impressions, write more on those topics.
 
 Don't market to minors. Keep "18+, paper money only, no strategy beats the house edge" on everything, which also helps with ad-network approval.
+
+## 5. Cloudflare settings checklist
+
+- **SSL/TLS → Overview:** Full. **SSL/TLS → Edge Certificates:** Always Use HTTPS on.
+- **Caching → Configuration → Crawler Hints:** on. Cloudflare then pings Bing, Yandex and other IndexNow engines whenever pages change.
+- **Rules → Redirect Rules → template "Redirect from WWW to root":** sends www.paperbet.games to paperbet.games, so search engines see one site.
+- **Workers & Pages → paperbet → Metrics:** enable Web Analytics (free and cookie-free).
+- **Security → Bots:** leave Bot Fight Mode off at first; verified crawlers like Googlebot are allowed either way. If "Block AI bots" is on, turn it off if you want ChatGPT, Perplexity and similar tools to find and cite the site.
+- **Email → Email Routing:** create `contact@paperbet.games` forwarding to your inbox, and use it for `VITE_CONTACT_EMAIL`. It's free.

@@ -18,8 +18,10 @@ const adMarkup = (name) => {
   if (adProvider === 'html' && env[`VITE_AD_HTML_${k}`]) return `<div class="ad-slot">${label}${env[`VITE_AD_HTML_${k}`]}</div>`;
   return '';
 };
+// AdSense: the verification meta tag and the library go on every page as soon as the publisher id is set,
+// so Google can review the site before any ad units exist (and Auto ads work if you turn them on).
 const adsHead = adProvider === 'adsense' && adClient
-  ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}" crossorigin="anonymous"></script>`
+  ? `<meta name="google-adsense-account" content="${adClient}" />\n    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}" crossorigin="anonymous"></script>`
   : '';
 const withAds = (html) => html.replace('<!--ads-head-->', adsHead).replace(/<!--ad:([a-z-]+)-->/g, (_, n) => adMarkup(n));
 
@@ -65,7 +67,7 @@ const render = (title, desc, h1, p, { faq, head = '', body = '' }) => {
     .replace(/(<meta name="description" content=")[^"]*"/, `$1${esc(desc)}"`)
     .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${esc(title)}"`)
     .replace(/(<meta property="og:description" content=")[^"]*"/, `$1${esc(desc)}"`)
-    .replace('<!--canonical-->', canonical(p) + `\n    <meta property="og:image" content="${abs('/og.png')}" />\n    <meta name="twitter:image" content="${abs('/og.png')}" />` + head)
+    .replace('<!--canonical-->', canonical(p) + (adsHead ? `\n    ${adsHead}` : '') + `\n    <meta property="og:image" content="${abs('/og.png')}" />\n    <meta name="twitter:image" content="${abs('/og.png')}" />` + head)
     .replace('<meta name="twitter:card" content="summary" />', '<meta name="twitter:card" content="summary_large_image" />')
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`)
     .replace(/<noscript>[\s\S]*?<\/noscript>/, `<noscript><h1>${esc(h1)}</h1><p>${esc(desc)}</p></noscript>`);

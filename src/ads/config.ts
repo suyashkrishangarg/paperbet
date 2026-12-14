@@ -60,6 +60,7 @@ let loaded = false;
 export function loadAdProvider() {
   if (loaded || AD_PROVIDER !== 'adsense' || !ADSENSE_CLIENT || isAdFree()) return;
   loaded = true;
+  if (document.querySelector('script[src*="adsbygoogle.js"]')) return; // already in the pre-rendered <head>
   const s = document.createElement('script');
   s.async = true;
   s.crossOrigin = 'anonymous';
